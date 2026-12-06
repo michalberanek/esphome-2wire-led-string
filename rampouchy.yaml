@@ -1,0 +1,118 @@
+# Dvouvodičový LED řetěz s antiparalelními LED přes ESP32-C3 a L298N
+# Návod a zapojení: README.md
+
+esphome:
+  name: rampouchy
+  friendly_name: Rampouchy
+
+esp32:
+  board: esp32-c3-devkitm-1
+  framework:
+    type: esp-idf            # phase_angle funguje jen s esp-idf
+
+logger:
+api:
+  encryption:
+    key: !secret api_key
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+globals:
+  - id: master
+    type: float
+    initial_value: '0'
+
+output:
+  - platform: ledc           # polarita A → L298N IN1
+    id: out_a
+    pin: GPIO4
+    channel: 0               # kanály 0 a 1 sdílí časovač
+    frequency: 1000Hz
+    max_power: 0.48
+  - platform: ledc           # polarita B → L298N IN2, posun o půl periody
+    id: out_b
+    pin: GPIO5
+    channel: 1
+    frequency: 1000Hz
+    phase_angle: 180
+    max_power: 0.48
+  - platform: template       # hlavní jas ze světla v HA
+    id: master_out
+    type: float
+    write_action:
+      - lambda: 'id(master) = state;'
+
+light:
+  - platform: monochromatic
+    name: None               # entita = light.rampouchy
+    output: master_out
+    restore_mode: RESTORE_DEFAULT_OFF
+    default_transition_length: 1s
+
+select:
+  - platform: template
+    id: program
+    name: "Program"
+    optimistic: true
+    restore_value: true
+    initial_option: "Svítí"
+    options:
+      - "Svítí"
+      - "Vlny"
+      - "Pomalé střídání"
+      - "Blikání"
+      - "Dýchání"
+      - "Třpyt"
+      - "Rychlé střídání"
+      - "Záblesky"
+
+number:
+  - platform: template
+    id: speed
+    name: "Rychlost"
+    optimistic: true
+    restore_value: true
+    min_value: 0.2
+    max_value: 3
+    step: 0.1
+    initial_value: 1
+
+interval:
+  - interval: 20ms
+    then:
+      - lambda: |-
+          static float t = 0, ta = 1, tb = 1;
+          static uint32_t prev = millis(), last_tw = 0;
+          const uint32_t now = millis();
+          const float spd = id(speed).state;
+          t += (now - prev) / 1000.0f * spd;
+          prev = now;
+          if (t > 628.3185f) t -= 628.3185f;   // 200π, ať float neztrácí přesnost
+
+          const float m = id(master);
+          if (m <= 0.001f) { id(out_a).set_level(0); id(out_b).set_level(0); return; }
+
+          float a = 1, b = 1;
+          switch (id(program).active_index().value_or(0)) {
+            case 1:  a = 0.5f + 0.5f * sinf(t * 3);  b = 0.5f + 0.5f * sinf(t * 3 + M_PI / 2); break;
+            case 2:  a = 0.5f + 0.5f * sinf(t * 1.5f); b = 1 - a; break;
+            case 3:  a = fmodf(t, 1.0f) < 0.5f ? 1 : 0; b = 1 - a; break;
+            case 4:  a = b = 0.5f - 0.5f * cosf(t * 2); break;
+            case 5:
+              if (now - last_tw > 120 / spd) {
+                last_tw = now;
+                ta = 0.3f + 0.7f * random_float();
+                tb = 0.3f + 0.7f * random_float();
+              }
+              a = ta; b = tb; break;
+            case 6:  a = fmodf(t * 4, 1.0f) < 0.5f ? 1 : 0; b = 1 - a; break;
+            case 7:  a = b = fmodf(t, 1.0f) < 0.06f ? 1 : 0.15f; break;
+            default: break;   // Svítí
+          }
+          id(out_a).set_level(a * m);
+          id(out_b).set_level(b * m);

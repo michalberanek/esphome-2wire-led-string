@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 612" width="960" height="612" role="img" aria-label="Schéma: samostatný zdroj EMOS 30 až 31 V napájí L298N (svorky +12V a GND) a step-down měnič; původní adaptér s ovladačem zůstává nezapojený jako záloha; step-down napájí přes USB ESP32-C3; ESP32-C3 posílá 5 V, GND, GPIO4 a GPIO5 do L298N (+5V, GND, IN1, IN2); výstupy OUT1 a OUT2 jdou na dva dráty rampouchů s antiparalelními LED.">
+  <style>
+  svg{color:#1b1f27;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+  .w{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+  .w-pos{stroke:#d1372a} .w-gnd{stroke:#1b1f27} .w-5v{stroke:#d98a00} .w-sig{stroke:#2b72d1} .w-out{stroke:#8b4fd0}
+  .w-usb{stroke:#7b8494;stroke-width:7}
+  .f-pos{fill:#d1372a} .f-gnd{fill:#1b1f27} .f-5v{fill:#d98a00} .f-sig{fill:#2b72d1} .f-out{fill:#8b4fd0}
+  .box{fill:#ffffff;stroke:#1b1f27;stroke-width:1.5}
+  .encl{fill:none;stroke:#5b6474;stroke-width:1.5;stroke-dasharray:7 6}
+  .t{fill:#1b1f27;font-size:12px}
+  .tb{fill:#1b1f27;font-size:14px;font-weight:600;font-family:"Helvetica Neue",Arial,sans-serif}
+  .tm{fill:#5b6474;font-size:11.5px}
+  .tbad{fill:#c0392b;font-size:12px;font-weight:600}
+  .pin{fill:#ffffff;stroke:#1b1f27;stroke-width:1.5}
+</style>
+  <rect width="960" height="612" fill="#f6f7f9"/>
+  <defs>
+    <marker id="dot" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6"><circle cx="5" cy="5" r="4" fill="#1b1f27"/></marker>
+  </defs>
+
+  <!-- enclosure -->
+  <rect class="encl" x="212" y="14" width="508" height="532" rx="10"/>
+  <text class="tm" x="226" y="34">KRABIČKA IP65</text>
+
+  <!-- ===== Zdroj ===== -->
+  <rect class="box" x="24" y="250" width="160" height="116" rx="6"/>
+  <text class="tb" x="38" y="274">Zdroj EMOS</text>
+  <text class="t" x="38" y="293">30–31 V DC</text>
+  <text class="tm" x="38" y="310">pro spojovací řetězy</text>
+  <text class="tm" x="38" y="358">konektor odstřižen</text>
+  <text class="t" x="166" y="304" text-anchor="end" style="fill:#d1372a">+</text>
+  <text class="t" x="166" y="344" text-anchor="end">−</text>
+
+  <!-- ===== Původní adaptér (nezapojený) ===== -->
+  <rect class="encl" x="24" y="420" width="160" height="96" rx="6"/>
+  <text class="tb" x="38" y="446">Původní adaptér</text>
+  <text class="tm" x="38" y="466">s ovladačem efektů</text>
+  <text class="tbad" x="38" y="490">✕ nezapojuje se</text>
+  <text class="tm" x="38" y="506">záloha</text>
+
+  <!-- ===== L298N ===== -->
+  <rect class="box" x="360" y="50" width="300" height="180" rx="6"/>
+  <text class="tb" x="376" y="76">L298N</text>
+  <text class="t" x="376" y="96">H‑můstek, používáš jen kanál A</text>
+  <text class="tbad" x="376" y="128">✕ jumper „5V‑EN“: SUNDAT</text>
+  <text class="t" x="376" y="148">✓ jumper ENA: nechat</text>
+  <!-- power terminal pins (bottom) -->
+  <circle class="pin" cx="390" cy="230" r="5"/><circle class="pin" cx="440" cy="230" r="5"/><circle class="pin" cx="490" cy="230" r="5"/>
+  <text class="t" x="390" y="214" text-anchor="middle">+12V</text>
+  <text class="t" x="440" y="214" text-anchor="middle">GND</text>
+  <text class="t" x="490" y="214" text-anchor="middle">+5V</text>
+  <text class="tm" x="440" y="196" text-anchor="middle">šroubovací svorky</text>
+  <!-- signal pins -->
+  <rect class="pin" x="555" y="225" width="10" height="10"/><rect class="pin" x="595" y="225" width="10" height="10"/>
+  <text class="t" x="560" y="214" text-anchor="middle">IN1</text>
+  <text class="t" x="600" y="214" text-anchor="middle">IN2</text>
+  <text class="tm" x="580" y="196" text-anchor="middle">kolíky</text>
+  <!-- outputs right -->
+  <circle class="pin" cx="660" cy="100" r="5"/><circle class="pin" cx="660" cy="190" r="5"/>
+  <text class="t" x="648" y="104" text-anchor="end">OUT1</text>
+  <text class="t" x="648" y="194" text-anchor="end">OUT2</text>
+
+  <!-- ===== Rampouchy ===== -->
+  <rect class="box" x="760" y="62" width="180" height="152" rx="6"/>
+  <text class="tb" x="774" y="86">Rampouchy</text>
+  <!-- node A -->
+  <path class="w w-out" d="M790 100 V170"/>
+  <!-- node B -->
+  <path class="w w-out" d="M910 112 V198 H760"/>
+  <!-- branch top: diode → -->
+  <path class="w w-out" d="M790 120 H836 M864 120 H910"/>
+  <polygon points="836,110 836,130 858,120" class="f-out"/><line x1="860" y1="109" x2="860" y2="131" class="w w-out"/>
+  <text class="tm" x="850" y="146" text-anchor="middle">polovina A</text>
+  <!-- branch bottom: diode ← -->
+  <path class="w w-out" d="M790 170 H836 M864 170 H910"/>
+  <polygon points="864,160 864,180 842,170" class="f-out"/><line x1="840" y1="159" x2="840" y2="181" class="w w-out"/>
+  <text class="tm" x="850" y="194" text-anchor="middle">polovina B</text>
+  <circle cx="790" cy="120" r="3.5" class="f-out"/><circle cx="910" cy="120" r="3.5" class="f-out"/>
+  <circle cx="790" cy="170" r="3.5" class="f-out"/><circle cx="910" cy="170" r="3.5" class="f-out"/>
+
+  <!-- OUT wires -->
+  <path class="w w-out" d="M665 100 H790"/>
+  <path class="w w-out" d="M665 190 H712 V198 H760"/>
+  <text class="t" x="728" y="92" text-anchor="middle">drát 1</text>
+  <text class="t" x="740" y="226" text-anchor="middle">drát 2</text>
+  <text class="tm" x="720" y="252" text-anchor="middle">vývodka PG7</text>
+  <text class="tm" x="850" y="236" text-anchor="middle">kabel odstřižený</text>
+  <text class="tm" x="850" y="252" text-anchor="middle">za zelenou spojkou</text>
+
+  <!-- ===== +31V rail ===== -->
+  <path class="w w-pos" d="M184 300 H390 V235"/>
+  <!-- ===== GND rail ===== -->
+  <path class="w w-gnd" d="M184 340 H440 V235"/>
+  <text class="tm" x="212" y="384" text-anchor="middle">vývodka PG7</text>
+
+  <!-- capacitor between VS and GND -->
+  <path class="w w-pos" d="M390 262 H405"/>
+  <path class="w w-gnd" d="M419 262 H440"/>
+  <line x1="408" y1="250" x2="408" y2="274" class="w w-pos"/>
+  <path d="M416 250 Q412 262 416 274" class="w w-gnd"/>
+  <text class="t" x="403" y="246" text-anchor="end" style="fill:#d1372a">+</text>
+  <circle cx="390" cy="262" r="4" class="f-pos"/><circle cx="440" cy="262" r="4" class="f-gnd"/>
+  <text class="tm" x="378" y="258" text-anchor="end">C 100–220 µF</text>
+  <text class="tm" x="378" y="272" text-anchor="end">≥ 50 V</text>
+
+  <!-- ===== Step-down ===== -->
+  <rect class="box" x="236" y="420" width="140" height="84" rx="6"/>
+  <text class="tb" x="250" y="456">Step-down</text>
+  <text class="t" x="250" y="476">9–40 V → USB 5 V</text>
+  <text class="t" x="262" y="436" text-anchor="middle">IN−</text>
+  <text class="t" x="320" y="436" text-anchor="middle" style="fill:#d1372a">IN+</text>
+  <!-- branches -->
+  <path class="w w-gnd" d="M262 340 V420"/>
+  <circle cx="262" cy="340" r="4.5" class="f-gnd"/>
+  <path class="w w-pos" d="M320 300 V332 A8 8 0 0 1 320 348 V420"/>
+  <circle cx="320" cy="300" r="4.5" class="f-pos"/>
+
+  <!-- USB cable -->
+  <path class="w w-usb" d="M376 462 H420"/>
+  <text class="tm" x="398" y="452" text-anchor="middle">USB</text>
+  <text class="tm" x="398" y="484" text-anchor="middle">kabel</text>
+
+  <!-- ===== ESP32-C3 ===== -->
+  <rect class="box" x="420" y="400" width="270" height="118" rx="6"/>
+  <text class="tb" x="436" y="472">ESP32‑C3‑DevKitM‑1</text>
+  <text class="tm" x="436" y="492">micro‑USB vlevo · napájení + nahrávání</text>
+  <rect class="pin" x="435" y="395" width="10" height="10"/><rect class="pin" x="485" y="395" width="10" height="10"/>
+  <rect class="pin" x="555" y="395" width="10" height="10"/><rect class="pin" x="595" y="395" width="10" height="10"/>
+  <text class="t" x="440" y="426" text-anchor="middle">GND</text>
+  <text class="t" x="490" y="426" text-anchor="middle">5V</text>
+  <text class="t" x="560" y="426" text-anchor="middle">GPIO4</text>
+  <text class="t" x="600" y="444" text-anchor="middle">GPIO5</text>
+
+  <!-- ESP → L298N wires -->
+  <path class="w w-gnd" d="M440 395 V340"/>
+  <circle cx="440" cy="340" r="4.5" class="f-gnd"/>
+  <path class="w w-5v" d="M490 395 V235"/>
+  <path class="w w-sig" d="M560 395 V235"/>
+  <path class="w w-sig" d="M600 395 V235"/>
+  <text class="tm" x="575" y="320" text-anchor="middle" transform="rotate(-90 575 320)">dupont F‑F</text>
+  <line x1="24" y1="590" x2="50" y2="590" stroke="#d1372a" stroke-width="4" stroke-linecap="round"/><text class="t" x="58" y="594">+30–31 V</text><line x1="140" y1="590" x2="166" y2="590" stroke="#1b1f27" stroke-width="4" stroke-linecap="round"/><text class="t" x="174" y="594">GND (společná zem)</text><line x1="316" y1="590" x2="342" y2="590" stroke="#d98a00" stroke-width="4" stroke-linecap="round"/><text class="t" x="350" y="594">+5 V logika</text><line x1="440" y1="590" x2="466" y2="590" stroke="#2b72d1" stroke-width="4" stroke-linecap="round"/><text class="t" x="474" y="594">PWM signály</text><line x1="568" y1="590" x2="594" y2="590" stroke="#8b4fd0" stroke-width="4" stroke-linecap="round"/><text class="t" x="602" y="594">výstup na LED</text><line x1="710" y1="590" x2="736" y2="590" stroke="#7b8494" stroke-width="7" stroke-linecap="round"/><text class="t" x="744" y="594">USB kabel</text>
+</svg>
