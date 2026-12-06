@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="cs">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
-<title>Rampouchy na ESP32</title>
+<title>Two-wire LED string on an ESP32</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
-/* Layout: dílenský manuál – jeden sloupec ~70ch, schéma přes celou šířku, kroky jako číslovaný postup se zaškrtávátky */
+/* Layout: workshop manual – one column ~70ch, diagram at full width, steps as a numbered procedure with checkboxes */
 :root{
   --bg:#f6f7f9; --surface:#ffffff; --fg:#1b1f27; --muted:#5b6474; --line:#d9dde4;
   --accent:#b8650f; --accent-soft:#fbeedd;
@@ -102,7 +102,7 @@ td .sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-righ
 .cols h3{font-size:16px;margin-bottom:6px}
 .cols ul{padding-left:18px;margin:0}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
-/* ---- 3D model (vše pod #model, třídy s předponou m-) ---- */
+/* ---- 3D model (everything under #model, classes prefixed m-) ---- */
 .wrap.wide{max-width:1180px}
 #model{scroll-margin-top:16px}
 #model > h2{max-width:860px;margin-inline:auto}
@@ -167,70 +167,70 @@ td .sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-righ
 <div class="wrap">
 <header>
   <div class="eyebrow">EMOS D4CW03 · ESP32‑C3 · L298N · ESPHome</div>
-  <h1>Rampouchy na ESP32</h1>
-  <p class="lede">Původní adaptér s vestavěným ovladačem nahradí samostatný zdroj EMOS, ESP32‑C3 a H‑můstek L298N. V Home Assistantu pak budeš mít světlo se stmíváním, výběr z 8 programů a rychlost efektů. Rozmístění dílů v krabičce ukazuje <a href="#model">3D model sestavy</a> níže.</p>
+  <h1>Two-wire LED string on an ESP32</h1>
+  <p class="lede">A separate EMOS power supply, an ESP32‑C3 and an L298N H‑bridge replace the original adapter with its built-in controller. In Home Assistant you then get a dimmable light, a choice of 8 programs and an effect speed setting. The <a href="#model">3D model of the assembly</a> below shows how the parts are laid out in the enclosure.</p>
   <ul class="specs">
-    <li>600 LED · 2 vodiče</li><li>zdroj EMOS 230 V → 30–31 V DC · IP44</li><li>≈ 0,35 A</li><li>antiparalelní zapojení</li>
+    <li>600 LEDs · 2 wires</li><li>EMOS supply 230 V → 30–31 V DC · IP44</li><li>≈ 0.35 A</li><li>anti-parallel wiring</li>
   </ul>
 </header>
 
-<h2>Jak to funguje</h2>
-<p>Řetěz má dva vodiče a LED jsou v něm zapojené antiparalelně. Při jedné polaritě svítí polovina A, při opačné polovina B. H‑můstek umí polaritu přepínat. ESP32 mu posílá dva PWM signály s posunem o půl periody (1000× za sekundu): v první půlce periody může svítit jen A a ve druhé jen B. Poměrem obou pulzů se řídí jas každé poloviny, a tím vznikají efekty. Střída je omezená na 48 %, takže se pulzy nikdy nepřekryjí.</p>
-<p>Původní adaptér řetězu se nepoužívá. Má ovladač efektů přímo v sobě, takže z něj neleze stálé stejnosměrné napětí a po každém výpadku proudu naběhne do prvního efektu. Místo něj napájí celou sestavu zdroj EMOS pro spojovací řetězy, který dává jen čisté stejnosměrné napětí. Původní adaptér si nech jako zálohu.</p>
+<h2>How it works</h2>
+<p>The string has two wires and its LEDs are wired anti-parallel. With one polarity half A lights up, with the opposite polarity half B. An H‑bridge can switch the polarity. The ESP32 sends it two PWM signals shifted by half a period (1000× per second): in the first half of the period only A can light, in the second only B. The ratio of the two pulses sets the brightness of each half, and that is how the effects are made. The duty cycle is capped at 48 %, so the pulses never overlap.</p>
+<p>The original adapter of the string is not used. It has the effect controller built in, so it does not put out a steady DC voltage, and after every power cut it starts up in the first effect. Instead, the whole assembly is powered by an EMOS supply for connectable strings, which delivers nothing but plain DC voltage. Keep the original adapter as a spare.</p>
 
-<h2>Schéma zapojení</h2>
+<h2>Wiring diagram</h2>
 <figure>
 <div class="diagram">
-<svg viewBox="0 0 960 560" role="img" aria-label="Schéma: samostatný zdroj EMOS 30 až 31 V napájí L298N (svorky +12V a GND) a step-down měnič; původní adaptér s ovladačem zůstává nezapojený jako záloha; step-down napájí přes USB ESP32-C3; ESP32-C3 posílá 5 V, GND, GPIO4 a GPIO5 do L298N (+5V, GND, IN1, IN2); výstupy OUT1 a OUT2 jdou na dva dráty rampouchů s antiparalelními LED.">
+<svg viewBox="0 0 960 560" role="img" aria-label="Wiring diagram: a separate 30 to 31 V EMOS supply powers the L298N (terminals +12V and GND) and the step-down converter; the original adapter with the controller stays unconnected as a spare; the step-down powers the ESP32-C3 over USB; the ESP32-C3 sends 5 V, GND, GPIO4 and GPIO5 to the L298N (+5V, GND, IN1, IN2); outputs OUT1 and OUT2 go to the two wires of the icicle string with anti-parallel LEDs.">
   <defs>
     <marker id="dot" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6"><circle cx="5" cy="5" r="4" fill="currentColor"/></marker>
   </defs>
 
   <!-- enclosure -->
   <rect class="encl" x="212" y="14" width="508" height="532" rx="10"/>
-  <text class="tm" x="226" y="34">KRABIČKA IP65</text>
+  <text class="tm" x="226" y="34">IP65 ENCLOSURE</text>
 
-  <!-- ===== Zdroj ===== -->
+  <!-- ===== Power supply ===== -->
   <rect class="box" x="24" y="250" width="160" height="116" rx="6"/>
-  <text class="tb" x="38" y="274">Zdroj EMOS</text>
+  <text class="tb" x="38" y="274">EMOS supply</text>
   <text class="t" x="38" y="293">30–31 V DC</text>
-  <text class="tm" x="38" y="310">pro spojovací řetězy</text>
-  <text class="tm" x="38" y="358">konektor odstřižen</text>
+  <text class="tm" x="38" y="310">connectable type</text>
+  <text class="tm" x="38" y="358">connector cut off</text>
   <text class="t" x="166" y="304" text-anchor="end" style="fill:var(--pos)">+</text>
   <text class="t" x="166" y="344" text-anchor="end">−</text>
 
-  <!-- ===== Původní adaptér (nezapojený) ===== -->
+  <!-- ===== Original adapter (not connected) ===== -->
   <rect class="encl" x="24" y="420" width="160" height="96" rx="6"/>
-  <text class="tb" x="38" y="446">Původní adaptér</text>
-  <text class="tm" x="38" y="466">s ovladačem efektů</text>
-  <text class="tbad" x="38" y="490">✕ nezapojuje se</text>
-  <text class="tm" x="38" y="506">záloha</text>
+  <text class="tb" x="38" y="446">Original adapter</text>
+  <text class="tm" x="38" y="466">with controller</text>
+  <text class="tbad" x="38" y="490">✕ not connected</text>
+  <text class="tm" x="38" y="506">spare</text>
 
   <!-- ===== L298N ===== -->
   <rect class="box" x="360" y="50" width="300" height="180" rx="6"/>
   <text class="tb" x="376" y="76">L298N</text>
-  <text class="t" x="376" y="96">H‑můstek, používáš jen kanál A</text>
-  <text class="tbad" x="376" y="128">✕ jumper „5V‑EN“: SUNDAT</text>
-  <text class="t" x="376" y="148">✓ jumper ENA: nechat</text>
+  <text class="t" x="376" y="96">H‑bridge, only channel A is used</text>
+  <text class="tbad" x="376" y="128">✕ “5V‑EN” jumper: REMOVE</text>
+  <text class="t" x="376" y="148">✓ ENA jumper: keep</text>
   <!-- power terminal pins (bottom) -->
   <circle class="pin" cx="390" cy="230" r="5"/><circle class="pin" cx="440" cy="230" r="5"/><circle class="pin" cx="490" cy="230" r="5"/>
   <text class="t" x="390" y="214" text-anchor="middle">+12V</text>
   <text class="t" x="440" y="214" text-anchor="middle">GND</text>
   <text class="t" x="490" y="214" text-anchor="middle">+5V</text>
-  <text class="tm" x="440" y="196" text-anchor="middle">šroubovací svorky</text>
+  <text class="tm" x="440" y="196" text-anchor="middle">screw terminals</text>
   <!-- signal pins -->
   <rect class="pin" x="555" y="225" width="10" height="10"/><rect class="pin" x="595" y="225" width="10" height="10"/>
   <text class="t" x="560" y="214" text-anchor="middle">IN1</text>
   <text class="t" x="600" y="214" text-anchor="middle">IN2</text>
-  <text class="tm" x="580" y="196" text-anchor="middle">kolíky</text>
+  <text class="tm" x="580" y="196" text-anchor="middle">pins</text>
   <!-- outputs right -->
   <circle class="pin" cx="660" cy="100" r="5"/><circle class="pin" cx="660" cy="190" r="5"/>
   <text class="t" x="648" y="104" text-anchor="end">OUT1</text>
   <text class="t" x="648" y="194" text-anchor="end">OUT2</text>
 
-  <!-- ===== Rampouchy ===== -->
+  <!-- ===== LED string ===== -->
   <rect class="box" x="760" y="62" width="180" height="152" rx="6"/>
-  <text class="tb" x="774" y="86">Rampouchy</text>
+  <text class="tb" x="774" y="86">LED string</text>
   <!-- node A -->
   <path class="w w-out" d="M790 100 V170"/>
   <!-- node B -->
@@ -238,28 +238,28 @@ td .sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-righ
   <!-- branch top: diode → -->
   <path class="w w-out" d="M790 120 H836 M864 120 H910"/>
   <polygon points="836,110 836,130 858,120" class="f-out"/><line x1="860" y1="109" x2="860" y2="131" class="w w-out"/>
-  <text class="tm" x="850" y="146" text-anchor="middle">polovina A</text>
+  <text class="tm" x="850" y="146" text-anchor="middle">half A</text>
   <!-- branch bottom: diode ← -->
   <path class="w w-out" d="M790 170 H836 M864 170 H910"/>
   <polygon points="864,160 864,180 842,170" class="f-out"/><line x1="840" y1="159" x2="840" y2="181" class="w w-out"/>
-  <text class="tm" x="850" y="194" text-anchor="middle">polovina B</text>
+  <text class="tm" x="850" y="194" text-anchor="middle">half B</text>
   <circle cx="790" cy="120" r="3.5" class="f-out"/><circle cx="910" cy="120" r="3.5" class="f-out"/>
   <circle cx="790" cy="170" r="3.5" class="f-out"/><circle cx="910" cy="170" r="3.5" class="f-out"/>
 
   <!-- OUT wires -->
   <path class="w w-out" d="M665 100 H790"/>
   <path class="w w-out" d="M665 190 H712 V198 H760"/>
-  <text class="t" x="728" y="92" text-anchor="middle">drát 1</text>
-  <text class="t" x="740" y="226" text-anchor="middle">drát 2</text>
-  <text class="tm" x="720" y="252" text-anchor="middle">vývodka PG7</text>
-  <text class="tm" x="850" y="236" text-anchor="middle">kabel odstřižený</text>
-  <text class="tm" x="850" y="252" text-anchor="middle">za zelenou spojkou</text>
+  <text class="t" x="728" y="92" text-anchor="middle">wire 1</text>
+  <text class="t" x="740" y="226" text-anchor="middle">wire 2</text>
+  <text class="tm" x="720" y="252" text-anchor="middle">PG7 gland</text>
+  <text class="tm" x="850" y="236" text-anchor="middle">cable cut</text>
+  <text class="tm" x="850" y="252" text-anchor="middle">after the green coupler</text>
 
   <!-- ===== +31V rail ===== -->
   <path class="w w-pos" d="M184 300 H390 V235"/>
   <!-- ===== GND rail ===== -->
   <path class="w w-gnd" d="M184 340 H440 V235"/>
-  <text class="tm" x="212" y="384" text-anchor="middle">vývodka PG7</text>
+  <text class="tm" x="212" y="384" text-anchor="middle">PG7 gland</text>
 
   <!-- capacitor between VS and GND -->
   <path class="w w-pos" d="M390 262 H405"/>
@@ -286,12 +286,12 @@ td .sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-righ
   <!-- USB cable -->
   <path class="w w-usb" d="M376 462 H420"/>
   <text class="tm" x="398" y="452" text-anchor="middle">USB</text>
-  <text class="tm" x="398" y="484" text-anchor="middle">kabel</text>
+  <text class="tm" x="398" y="484" text-anchor="middle">cable</text>
 
   <!-- ===== ESP32-C3 ===== -->
   <rect class="box" x="420" y="400" width="270" height="118" rx="6"/>
   <text class="tb" x="436" y="472">ESP32‑C3‑DevKitM‑1</text>
-  <text class="tm" x="436" y="492">micro‑USB vlevo · napájení + nahrávání</text>
+  <text class="tm" x="436" y="492">micro‑USB: power + flashing</text>
   <rect class="pin" x="435" y="395" width="10" height="10"/><rect class="pin" x="485" y="395" width="10" height="10"/>
   <rect class="pin" x="555" y="395" width="10" height="10"/><rect class="pin" x="595" y="395" width="10" height="10"/>
   <text class="t" x="440" y="426" text-anchor="middle">GND</text>
@@ -310,217 +310,220 @@ td .sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-righ
 </div>
 <ul class="legend">
   <li><i style="background:var(--pos)"></i>+30–31 V</li>
-  <li><i style="background:var(--gnd)"></i>GND (společná zem)</li>
-  <li><i style="background:var(--v5)"></i>+5 V logika</li>
-  <li><i style="background:var(--sig)"></i>PWM signály</li>
-  <li><i style="background:var(--out)"></i>výstup na LED</li>
-  <li><i style="background:var(--usb);height:6px"></i>USB kabel</li>
+  <li><i style="background:var(--gnd)"></i>GND (common)</li>
+  <li><i style="background:var(--v5)"></i>+5 V logic</li>
+  <li><i style="background:var(--sig)"></i>PWM signals</li>
+  <li><i style="background:var(--out)"></i>output to LEDs</li>
+  <li><i style="background:var(--usb);height:6px"></i>USB cable</li>
 </ul>
-<figcaption>Tečka znamená spoj. Kde se vodiče jen kříží (obloučkový přeskok u IN+ step-downu), spojené nejsou. Zdroj zůstává mimo krabičku, do ní vede jen jeho kabel s 30–31 V. Původní adaptér s ovladačem v zapojení není.</figcaption>
+<figcaption>A dot means a connection. Where wires only cross (the arc hop at the step-down IN+), they are not connected. The supply stays outside the enclosure; only its cable with 30–31 V leads into it. The original adapter with the controller is not part of the wiring.</figcaption>
 </figure>
 
-<h2 id="tabulka">Tabulka spojů</h2>
-<p>Stejné zapojení jako na schématu, jen po jednotlivých spojích. Při zapojování si je odškrtávej.</p>
+<h2 id="connections">Connection table</h2>
+<p>The same wiring as in the diagram, just connection by connection. Tick them off as you wire them.</p>
 <div class="tablewrap"><table>
-<thead><tr><th>Odkud</th><th>Kam</th><th>Vodič</th></tr></thead>
+<thead><tr><th>From</th><th>To</th><th>Wire</th></tr></thead>
 <tbody>
-<tr><td><span class="sw" style="background:var(--pos)"></span>Zdroj <strong>+</strong></td><td>L298N svorka <code>+12V</code></td><td>kabel ze zdroje, vodič označený jako plus</td></tr>
-<tr><td><span class="sw" style="background:var(--gnd)"></span>Zdroj <strong>−</strong></td><td>L298N svorka <code>GND</code></td><td>kabel ze zdroje</td></tr>
-<tr><td><span class="sw" style="background:var(--pos)"></span>L298N <code>+12V</code></td><td>Step-down <code>IN+</code></td><td>krátký vodič, ve svorce L298N společně se zdrojem</td></tr>
-<tr><td><span class="sw" style="background:var(--gnd)"></span>L298N <code>GND</code></td><td>Step-down <code>IN−</code></td><td>krátký vodič, ve stejné svorce</td></tr>
-<tr><td><span class="sw" style="background:var(--pos)"></span>Kondenzátor <strong>+</strong> (delší nožička)</td><td>L298N <code>+12V</code></td><td>nožička přímo do svorky</td></tr>
-<tr><td><span class="sw" style="background:var(--gnd)"></span>Kondenzátor <strong>−</strong> (strana s pruhem)</td><td>L298N <code>GND</code></td><td>nožička přímo do svorky</td></tr>
-<tr><td><span class="sw" style="background:var(--usb)"></span>Step-down USB</td><td>ESP32‑C3 micro‑USB</td><td>USB kabel</td></tr>
-<tr><td><span class="sw" style="background:var(--gnd)"></span>ESP32‑C3 <code>GND</code></td><td>L298N <code>GND</code></td><td>dupont, jeden konec ustřižený a odizolovaný</td></tr>
-<tr><td><span class="sw" style="background:var(--v5)"></span>ESP32‑C3 <code>5V</code></td><td>L298N <code>+5V</code></td><td>dupont, jeden konec ustřižený a odizolovaný</td></tr>
+<tr><td><span class="sw" style="background:var(--pos)"></span>Supply <strong>+</strong></td><td>L298N terminal <code>+12V</code></td><td>cable from the supply, the wire marked as plus</td></tr>
+<tr><td><span class="sw" style="background:var(--gnd)"></span>Supply <strong>−</strong></td><td>L298N terminal <code>GND</code></td><td>cable from the supply</td></tr>
+<tr><td><span class="sw" style="background:var(--pos)"></span>L298N <code>+12V</code></td><td>Step-down <code>IN+</code></td><td>short wire, in the L298N terminal together with the supply</td></tr>
+<tr><td><span class="sw" style="background:var(--gnd)"></span>L298N <code>GND</code></td><td>Step-down <code>IN−</code></td><td>short wire, in the same terminal</td></tr>
+<tr><td><span class="sw" style="background:var(--pos)"></span>Capacitor <strong>+</strong> (longer leg)</td><td>L298N <code>+12V</code></td><td>leg straight into the terminal</td></tr>
+<tr><td><span class="sw" style="background:var(--gnd)"></span>Capacitor <strong>−</strong> (striped side)</td><td>L298N <code>GND</code></td><td>leg straight into the terminal</td></tr>
+<tr><td><span class="sw" style="background:var(--usb)"></span>Step-down USB</td><td>ESP32‑C3 micro‑USB</td><td>USB cable</td></tr>
+<tr><td><span class="sw" style="background:var(--gnd)"></span>ESP32‑C3 <code>GND</code></td><td>L298N <code>GND</code></td><td>dupont, one end cut off and stripped</td></tr>
+<tr><td><span class="sw" style="background:var(--v5)"></span>ESP32‑C3 <code>5V</code></td><td>L298N <code>+5V</code></td><td>dupont, one end cut off and stripped</td></tr>
 <tr><td><span class="sw" style="background:var(--sig)"></span>ESP32‑C3 <code>GPIO4</code></td><td>L298N <code>IN1</code></td><td>dupont F‑F</td></tr>
 <tr><td><span class="sw" style="background:var(--sig)"></span>ESP32‑C3 <code>GPIO5</code></td><td>L298N <code>IN2</code></td><td>dupont F‑F</td></tr>
-<tr><td><span class="sw" style="background:var(--out)"></span>L298N <code>OUT1</code></td><td>Rampouchy drát 1</td><td>kabel řetězu</td></tr>
-<tr><td><span class="sw" style="background:var(--out)"></span>L298N <code>OUT2</code></td><td>Rampouchy drát 2</td><td>kabel řetězu</td></tr>
+<tr><td><span class="sw" style="background:var(--out)"></span>L298N <code>OUT1</code></td><td>LED string wire 1</td><td>string cable</td></tr>
+<tr><td><span class="sw" style="background:var(--out)"></span>L298N <code>OUT2</code></td><td>LED string wire 2</td><td>string cable</td></tr>
 </tbody></table></div>
 
 </div>
 <div class="wrap wide" id="model">
-<h2>3D model sestavy</h2>
-<p>Sestava v měřítku 1 : 1 tak, jak ji poskládáš do krabičky. Tahem model otáčíš, posuvníkem ho rozkládáš na díly a kliknutím na díl nebo vodič zjistíš, kam patří. Každý díl si můžeš prohlédnout i samostatně ze všech stran.</p>
+<h2>3D model of the assembly</h2>
+<p>The assembly at 1 : 1 scale, the way you put it together in the enclosure. Drag to rotate the model, use the slider to explode it into parts, and click a part or a wire to find out where it belongs. You can also inspect each part on its own from all sides.</p>
 <div class="m-stage">
-  <section class="m-viewer" aria-label="3D model sestavy">
-    <div id="m-view" role="img" aria-label="3D model: krabička s deskou L298N, ESP32‑C3, step‑down měničem, kondenzátorem a dvěma vývodkami, propojené 13 spoji">
+  <section class="m-viewer" aria-label="3D model of the assembly">
+    <div id="m-view" role="img" aria-label="3D model: enclosure with the L298N board, ESP32‑C3, step‑down converter, capacitor and two cable glands, joined by 13 connections">
       <div id="m-labels"></div>
-      <div class="m-hint">tah = otočení · kolečko / dva prsty = přiblížení · pravé tlačítko = posun</div>
+      <div class="m-hint">drag = rotate · wheel / two fingers = zoom · right button = pan</div>
     </div>
     <div class="m-controls">
       <div class="m-slide">
-        <label for="m-explode">Rozložení</label>
+        <label for="m-explode">Exploded view</label>
         <input id="m-explode" type="range" min="0" max="100" value="0" step="1">
       </div>
       <div class="m-grp">
-        <button class="m-btn primary" id="m-btn-explode" type="button">Rozložit</button>
-        <button class="m-btn" id="m-btn-assemble" type="button">Složit</button>
+        <button class="m-btn primary" id="m-btn-explode" type="button">Explode</button>
+        <button class="m-btn" id="m-btn-assemble" type="button">Assemble</button>
       </div>
       <div class="m-grp">
-        <label class="m-chk"><input id="m-chk-lid" type="checkbox" checked> Víko</label>
-        <label class="m-chk"><input id="m-chk-wires" type="checkbox" checked> Vodiče</label>
-        <label class="m-chk"><input id="m-chk-labels" type="checkbox" checked> Díly</label>
-        <label class="m-chk"><input id="m-chk-pins" type="checkbox" checked> Svorky</label>
+        <label class="m-chk"><input id="m-chk-lid" type="checkbox" checked> Lid</label>
+        <label class="m-chk"><input id="m-chk-wires" type="checkbox" checked> Wires</label>
+        <label class="m-chk"><input id="m-chk-labels" type="checkbox" checked> Parts</label>
+        <label class="m-chk"><input id="m-chk-pins" type="checkbox" checked> Terminals</label>
       </div>
       <div class="m-grp">
-        <button class="m-btn" id="m-view-iso" type="button">Šikmo</button>
-        <button class="m-btn" id="m-view-top" type="button">Shora</button>
-        <button class="m-btn" id="m-view-front" type="button">Od vývodek</button>
+        <button class="m-btn" id="m-view-iso" type="button">Angled</button>
+        <button class="m-btn" id="m-view-top" type="button">Top</button>
+        <button class="m-btn" id="m-view-front" type="button">Gland side</button>
       </div>
     </div>
   </section>
   <aside class="m-side">
     <div class="m-card" id="m-detail" aria-live="polite">
-      <div class="m-kicker" id="m-d-kicker">Vybraný díl</div>
-      <h3 id="m-d-title">Klikni na díl nebo vodič</h3>
-      <p id="m-d-text">V modelu i v seznamech níže. Vybraný díl se zvýrazní, u vodiče ostatní zprůhlední.</p>
+      <div class="m-kicker" id="m-d-kicker">Selected part</div>
+      <h3 id="m-d-title">Click a part or a wire</h3>
+      <p id="m-d-text">In the model or in the lists below. The selected part is highlighted; for a wire, the others turn transparent.</p>
       <ul id="m-d-list" hidden></ul>
       <div id="m-photos" hidden></div>
-      <button class="m-btn" id="m-iso" type="button" hidden>Prohlédnout samostatně</button>
+      <button class="m-btn" id="m-iso" type="button" hidden>Inspect on its own</button>
     </div>
     <div class="m-card">
-      <h3>Díly</h3>
+      <h3>Parts</h3>
       <div class="m-parts" id="m-parts"></div>
     </div>
     <div class="m-card">
-      <h3>Spoje podle tabulky</h3>
+      <h3>Connections by the table</h3>
       <ol class="m-conns" id="m-conns"></ol>
     </div>
   </aside>
 </div>
-<p class="m-note">Díly jsou vymodelované podle skutečných rozměrů. Vodiče mají barvy podle schématu, ne podle skutečných kabelů. Délka a tuhost kabelů je odhad.</p>
+<p class="m-note">The parts are modelled to their real dimensions. The wires are coloured as in the diagram, not as the real cables. Cable length and stiffness are an estimate.</p>
 </div>
 <div class="wrap">
-<h2>Co budeš potřebovat</h2>
+<h2>What you will need</h2>
 <div class="cols">
-  <div><h3>Díly</h3><ul>
-    <li>Zdroj EMOS pro spojovací řetězy Standard, 30–31 V DC</li><li>ESP32‑C3‑DevKitM‑1</li><li>Modul L298N</li><li>Step-down 9–40 V → USB</li><li>Elektrolyt 100–220 µF, ≥ 50 V</li>
-    <li>Krabička IP65 (U‑01‑52)</li><li>2× vývodka PG7</li><li>Dupont kabely F‑F</li><li>Krátký micro‑USB kabel</li></ul></div>
-  <div><h3>Nářadí</h3><ul>
-    <li>Multimetr</li><li>Odizolovací kleště, štípačky</li><li>Malý plochý šroubovák</li>
-    <li>Vrtačka + vrták 12,5 mm (stupňovitý je ideální)</li><li>Smršťovací bužírky nebo izolepa</li><li>Oboustranná pěnová páska nebo distanční sloupky</li></ul></div>
+  <div><h3>Parts</h3><ul>
+    <li>EMOS supply for Standard connectable strings, 30–31 V DC</li><li>ESP32‑C3‑DevKitM‑1</li><li>L298N module</li><li>Step-down 9–40 V → USB</li><li>Electrolytic capacitor 100–220 µF, ≥ 50 V</li>
+    <li>IP65 enclosure (U‑01‑52)</li><li>2× PG7 cable gland</li><li>Dupont cables F‑F</li><li>Short micro‑USB cable</li></ul></div>
+  <div><h3>Tools</h3><ul>
+    <li>Multimeter</li><li>Wire strippers, side cutters</li><li>Small flat screwdriver</li>
+    <li>Drill + 12.5 mm bit (a step bit is ideal)</li><li>Heat-shrink tubing or electrical tape</li><li>Double-sided foam tape or standoffs</li></ul></div>
 </div>
 
-<h2>Postup krok za krokem</h2>
-<div class="warn"><strong>Bezpečnost:</strong> všechno zapojuj a přepojuj jen se <strong>zdrojem vytaženým ze zásuvky</strong>. Zdroj ani původní adaptér nikdy neotvírej, uvnitř je 230 V. Pracuješ jen s 30–31 V DC na výstupu zdroje.</div>
+<h2>Step by step</h2>
+<div class="warn"><strong>Safety:</strong> do all wiring and rewiring only with the <strong>supply unplugged from the socket</strong>. Never open the supply or the original adapter, there is 230 V inside. You work only with the 30–31 V DC on the supply output.</div>
 
 <ol class="steps">
 <li class="step" id="s1">
-  <div class="step-head"><h3>Vyzkoušej sadu s původním adaptérem</h3><label><input type="checkbox" id="c1">hotovo</label></div>
-  <p>Než cokoli odstřihneš, nech rampouchy aspoň pár hodin, ideálně den, svítit tak, jak přišly. Pokud je kus vadný, reklamuješ ho ještě se zárukou.</p>
-  <p>Původní adaptér má ovladač efektů a tlačítko přímo v sobě. Dál se nepoužívá, schovej ho jako zálohu.</p>
+  <div class="step-head"><h3>Test the set with the original adapter</h3><label><input type="checkbox" id="c1">done</label></div>
+  <p>Before you cut anything, let the icicle lights run for at least a few hours, ideally a day, just as they came. If the unit is faulty, you can still return it under warranty.</p>
+  <p>The original adapter has the effect controller and a button built in. It is not used from here on, so put it away as a spare.</p>
 </li>
 
 <li class="step" id="s2">
-  <div class="step-head"><h3>Ověř nový zdroj</h3><label><input type="checkbox" id="c2">hotovo</label></div>
-  <p>Zatím nic nestříhej, měří se přímo v konektoru na konci kabelu zdroje.</p>
+  <div class="step-head"><h3>Check the new supply</h3><label><input type="checkbox" id="c2">done</label></div>
+  <p>Do not cut anything yet, you measure right in the connector at the end of the supply cable.</p>
   <ul>
-    <li>Na štítku zdroje najdi řádek OUTPUT. Má tam být <strong>30 nebo 31 V</strong> se značkou stejnosměrného proudu (⎓). Pokud je tam něco jiného, nepokračuj.</li>
-    <li>Multimetr: černý hrot do COM, červený do VΩmA, volič na <strong>V⎓, rozsah 200</strong>.</li>
-    <li>Zapoj zdroj do zásuvky a hroty zasuň do dvou dutinek konektoru. Hroty se nesmí dotknout navzájem.</li>
-    <li>Zapiš si hodnotu. Naprázdno bývá o něco vyšší než na štítku. <strong>Do 35 V je to v pořádku.</strong> Pokud je víc, nepokračuj.</li>
-    <li>Vytáhni zdroj, počkej 10 sekund a zapoj ho znovu. Napětí musí naběhnout samo, bez mačkání tlačítka. Časovač na zdroji nech vypnutý, jinak by po několika hodinách vypnul i ESP.</li>
+    <li>Find the OUTPUT line on the supply label. It should say <strong>30 or 31 V</strong> with the direct current symbol (⎓). If it says anything else, do not continue.</li>
+    <li>Multimeter: black probe into COM, red into VΩmA, dial to <strong>V⎓, range 200</strong>.</li>
+    <li>Plug the supply into the socket and push the probes into the two holes of the connector. The probes must not touch each other.</li>
+    <li>Write the value down. With no load it tends to be a little higher than on the label. <strong>Up to 35 V is fine.</strong> If it is more, do not continue.</li>
+    <li>Unplug the supply, wait 10 seconds and plug it in again. The voltage must come up by itself, without pressing the button. Leave the timer on the supply off, otherwise it would also switch off the ESP after a few hours.</li>
   </ul>
 </li>
 
 <li class="step" id="s3">
-  <div class="step-head"><h3>Přestřihni kabely a označ plus</h3><label><input type="checkbox" id="c3">hotovo</label></div>
+  <div class="step-head"><h3>Cut the cables and mark plus</h3><label><input type="checkbox" id="c3">done</label></div>
   <ul>
-    <li>Zdroj vytáhni ze zásuvky.</li>
-    <li><strong>Kabel řetězu</strong> přestřihni mezi zelenou šroubovací spojkou a první žárovkou. Na straně řetězu nech aspoň 20 cm. Půlku se zelenou spojkou nech u původního adaptéru.</li>
-    <li><strong>Kabel zdroje</strong> přestřihni asi 10 cm před konektorem.</li>
-    <li>Konce od zdroje i od řetězu odizoluj asi 7 mm a zkruť lanka.</li>
-    <li>Rozhoď vodiče zdroje od sebe, zapoj zdroj a změř napětí znovu (V⎓, rozsah 200). Pokud multimetr ukazuje <strong>kladné</strong> číslo, je vodič pod červeným hrotem <strong>+</strong>. Označ si ho uzlíkem nebo kouskem pásky.</li>
-    <li>Zdroj zase vytáhni ze zásuvky.</li>
+    <li>Unplug the supply from the socket.</li>
+    <li>Cut the <strong>string cable</strong> between the green screw coupler and the first bulb. Leave at least 20 cm on the string side. Leave the half with the green coupler on the original adapter.</li>
+    <li>Cut the <strong>supply cable</strong> about 10 cm before the connector.</li>
+    <li>Strip about 7 mm off the ends from the supply and from the string and twist the strands.</li>
+    <li>Spread the supply wires apart, plug the supply in and measure the voltage again (V⎓, range 200). If the multimeter shows a <strong>positive</strong> number, the wire under the red probe is <strong>+</strong>. Mark it with a knot or a piece of tape.</li>
+    <li>Unplug the supply from the socket again.</li>
   </ul>
 </li>
 
 <li class="step" id="s4">
-  <div class="step-head"><h3>Ověř antiparalelní zapojení řetězu</h3><label><input type="checkbox" id="c4">hotovo</label></div>
+  <div class="step-head"><h3>Check that the string is wired anti-parallel</h3><label><input type="checkbox" id="c4">done</label></div>
   <ul>
-    <li>Přidrž (nezakrucuj natrvalo) <strong>+ zdroje na drát 1</strong> a <strong>− na drát 2</strong> a zapoj zdroj. Měla by se rozsvítit <strong>přibližně polovina</strong> LED.</li>
-    <li>Zdroj vytáhni, prohoď polaritu a zapoj znovu. Měla by se rozsvítit <strong>druhá polovina</strong>.</li>
+    <li>Hold (do not twist on permanently) the <strong>supply + on wire 1</strong> and <strong>− on wire 2</strong> and plug the supply in. <strong>About half</strong> of the LEDs should light up.</li>
+    <li>Unplug the supply, swap the polarity and plug it in again. The <strong>other half</strong> should light up.</li>
   </ul>
-  <div class="warn">Pokud se rozsvítí všechno při jedné polaritě a při druhé nic, nejde o antiparalelní zapojení a tenhle návod nesedí. Takový řetěz se řídí jinak (jedním MOSFETem) a tento návod pro něj neplatí.</div>
+  <div class="warn">If everything lights up with one polarity and nothing with the other, the wiring is not anti-parallel and this guide does not fit. Such a string is driven differently (with a single MOSFET) and this guide does not apply to it.</div>
 </li>
 
 <li class="step" id="s5">
-  <div class="step-head"><h3>Připrav modul L298N</h3><label><input type="checkbox" id="c5">hotovo</label></div>
+  <div class="step-head"><h3>Prepare the L298N module</h3><label><input type="checkbox" id="c5">done</label></div>
   <ul>
-    <li><strong>Sundej jumper „5V‑EN“</strong> (u třípólové svorkovnice, často označený „5V_EN“ nebo jen kolíky vedle stabilizátoru 78M05). Bez něj se vnitřní stabilizátor nepřipojí k 31 V a svorka <code>+5V</code> slouží jako <em>vstup</em>.</li>
-    <li><strong>Jumper ENA nech nasazený</strong>, kanál A tím zůstane trvale povolený.</li>
-    <li>Podívej se na velký kondenzátor na modulu. Pokud je na něm „<strong>25V</strong>“, musíš ho vypájet, protože na 31 V by praskl. „35V“ projde, „50V“ a víc je ideální.</li>
+    <li><strong>Remove the “5V‑EN” jumper</strong> (by the three-pole terminal block, often marked “5V_EN” or just pins next to the 78M05 regulator). Without it the on-board regulator is not connected to 31 V and the <code>+5V</code> terminal serves as an <em>input</em>.</li>
+    <li><strong>Leave the ENA jumper fitted</strong>, which keeps channel A permanently enabled.</li>
+    <li>Look at the large capacitor on the module. If it says “<strong>25V</strong>”, you have to desolder it, because it would burst at 31 V. “35V” will do, “50V” and more is ideal.</li>
   </ul>
 </li>
 
 <li class="step" id="s6">
-  <div class="step-head"><h3>Nahraj do ESP32‑C3 ESPHome</h3><label><input type="checkbox" id="c6">hotovo</label></div>
-  <p>Firmware nahraješ přes USB z počítače ještě <strong>před</strong> zapojením. Deska se v tu chvíli napájí jen z USB.</p>
+  <div class="step-head"><h3>Flash ESPHome onto the ESP32‑C3</h3><label><input type="checkbox" id="c6">done</label></div>
+  <p>You flash the firmware over USB from a computer <strong>before</strong> wiring anything up. At that point the board is powered from USB only.</p>
   <ol>
-    <li>V Home Assistantu otevři <strong>ESPHome Builder</strong> (doplněk nebo aplikaci) → <strong>+ New device</strong> → název <code>rampouchy</code> → typ <strong>ESP32‑C3</strong>.</li>
-    <li>Průvodce vygeneruje YAML s klíči <code>api: encryption: key</code> a <code>ota: password</code>. Oba si zkopíruj do <code>secrets.yaml</code> jako <code>api_key</code> a <code>ota_password</code> a celý YAML nahraď configem níže.</li>
-    <li>Klikni na <strong>Install → Plug into this computer</strong> (v Chrome nebo Edge). Desku připoj micro‑USB kabelem k počítači.</li>
-    <li>Po nahrání se v HA objeví nové zařízení „Rampouchy“. Přidej ho.</li>
+    <li>In Home Assistant open <strong>ESPHome Builder</strong> (the add-on or the app) → <strong>+ New device</strong> → name <code>led-string</code> → type <strong>ESP32‑C3</strong>.</li>
+    <li>The wizard generates a YAML with the keys <code>api: encryption: key</code> and <code>ota: password</code>. Copy both into <code>secrets.yaml</code> as <code>api_key</code> and <code>ota_password</code> and replace the whole YAML with the config below.</li>
+    <li>Click <strong>Install → Plug into this computer</strong> (in Chrome or Edge). Connect the board to the computer with a micro‑USB cable.</li>
+    <li>After flashing, a new device “LED String” appears in HA. Add it.</li>
   </ol>
-  <p>Kompletní config je níže v sekci <a href="#yaml">ESPHome config</a>.</p>
+  <p>The complete config is below in the <a href="#yaml">ESPHome config</a> section.</p>
 </li>
 
 <li class="step" id="s7">
-  <div class="step-head"><h3>Zapoj napájecí část (zatím bez ESP)</h3><label><input type="checkbox" id="c7">hotovo</label></div>
+  <div class="step-head"><h3>Wire up the power section (without the ESP for now)</h3><label><input type="checkbox" id="c7">done</label></div>
   <ul>
-    <li>Vodič zdroje označený <strong>+</strong> do svorky L298N <code>+12V</code> a druhý vodič (<strong>−</strong>) do svorky <code>GND</code>. Prohození by zničilo L298N i kondenzátor, polaritu si proto předem ověř podle kroku 3.</li>
-    <li>Do stejných svorek přidej krátké vodiče ke step-downu (<code>+12V</code> → <code>IN+</code>, <code>GND</code> → <code>IN−</code>). Konce dvou vodičů pro jednu svorku spolu nejdřív zkruť.</li>
-    <li>Kondenzátor dej nožičkami do stejných svorek: <strong>delší nožička (+) do <code>+12V</code></strong>, <strong>strana s pruhem (−) do <code>GND</code></strong>. Opačně zapojený elektrolyt se nafoukne nebo praskne.</li>
-    <li>Zapoj zdroj do zásuvky a multimetrem změř na USB výstupu step-downu (nebo na jeho displeji) <strong>≈ 5 V</strong>. Pak zdroj zase vytáhni.</li>
+    <li>The supply wire marked <strong>+</strong> goes into the L298N terminal <code>+12V</code> and the other wire (<strong>−</strong>) into the terminal <code>GND</code>. Swapping them would destroy both the L298N and the capacitor, so check the polarity beforehand as in step 3.</li>
+    <li>Add short wires to the step-down converter into the same terminals (<code>+12V</code> → <code>IN+</code>, <code>GND</code> → <code>IN−</code>). Twist the ends of two wires for one terminal together first.</li>
+    <li>Put the capacitor legs into the same terminals: <strong>longer leg (+) into <code>+12V</code></strong>, <strong>striped side (−) into <code>GND</code></strong>. An electrolytic capacitor connected the wrong way round bulges or bursts.</li>
+    <li>Plug the supply into the socket and with the multimeter measure <strong>≈ 5 V</strong> on the USB output of the step-down converter (or read it on its display). Then unplug the supply again.</li>
   </ul>
 </li>
 
 <li class="step" id="s8">
-  <div class="step-head"><h3>Zapoj ESP32‑C3 a výstupy</h3><label><input type="checkbox" id="c8">hotovo</label></div>
+  <div class="step-head"><h3>Connect the ESP32‑C3 and the outputs</h3><label><input type="checkbox" id="c8">done</label></div>
   <ul>
-    <li><code>GPIO4</code> → <code>IN1</code> a <code>GPIO5</code> → <code>IN2</code>, oboje dupont F‑F.</li>
-    <li><code>GND</code> na ESP → svorka <code>GND</code> na L298N a <code>5V</code> na ESP → svorka <code>+5V</code> na L298N. U obou dupontů ustřihni jeden konec a odizoluj ho do svorky.</li>
-    <li><code>OUT1</code> → drát 1 a <code>OUT2</code> → drát 2 rampouchů. Na pořadí nezáleží.</li>
-    <li>USB kabel ze step-downu do ESP.</li>
-    <li>Všechno ještě jednou zkontroluj podle <a href="#tabulka">tabulky spojů</a>.</li>
+    <li><code>GPIO4</code> → <code>IN1</code> and <code>GPIO5</code> → <code>IN2</code>, both dupont F‑F.</li>
+    <li><code>GND</code> on the ESP → terminal <code>GND</code> on the L298N and <code>5V</code> on the ESP → terminal <code>+5V</code> on the L298N. On both duponts cut off one end and strip it for the terminal.</li>
+    <li><code>OUT1</code> → wire 1 and <code>OUT2</code> → wire 2 of the LED string. The order does not matter.</li>
+    <li>USB cable from the step-down converter to the ESP.</li>
+    <li>Check everything once more against the <a href="#connections">connection table</a>.</li>
   </ul>
 </li>
 
 <li class="step" id="s9">
-  <div class="step-head"><h3>První test</h3><label><input type="checkbox" id="c9">hotovo</label></div>
+  <div class="step-head"><h3>First test</h3><label><input type="checkbox" id="c9">done</label></div>
   <ul>
-    <li>Zapoj zdroj. ESP se během několika sekund připojí k Wi‑Fi (v HA bude zařízení „online“).</li>
-    <li>V HA vyber program <strong>Svítí</strong> a zapni světlo <strong>Rampouchy</strong>. Musí svítit <strong>obě poloviny</strong>.</li>
-    <li>Projdi i ostatní programy a vyzkoušej posuvník jasu a rychlosti.</li>
-    <li>Sáhni na čip L298N. Při 0,35 A má být nanejvýš vlažný.</li>
+    <li>Plug in the supply. The ESP connects to Wi‑Fi within a few seconds (the device will be “online” in HA).</li>
+    <li>In HA select the <strong>Steady</strong> program and turn on the <strong>LED String</strong> light. <strong>Both halves</strong> must light up.</li>
+    <li>Go through the other programs too and try the brightness and speed sliders.</li>
+    <li>Touch the L298N chip. At 0.35 A it should be lukewarm at most.</li>
   </ul>
 </li>
 
 <li class="step" id="s10">
-  <div class="step-head"><h3>Zabuduj do krabičky</h3><label><input type="checkbox" id="c10">hotovo</label></div>
+  <div class="step-head"><h3>Build it into the enclosure</h3><label><input type="checkbox" id="c10">done</label></div>
   <ul>
-    <li>Do <strong>spodní</strong> stěny krabičky vyvrtej dva otvory 12,5 mm a zašroubuj vývodky PG7. Kabely vedené zespodu nepouštějí vodu dovnitř.</li>
-    <li>Kabel od zdroje veď jednou vývodkou a kabel k rampouchům druhou. Vývodky dotáhni tak, aby kabelem nešlo pohnout.</li>
-    <li>Desky přilep oboustrannou pěnovou páskou nebo přišroubuj na distanční sloupky. <strong>Nesmí se dotýkat</strong> (spodky desek mají vývody).</li>
-    <li>L298N dej na sloupky a jejich paty přilep ke dnu, do dna nevrtej. ESP polož vývody nahoru a přilep ho za stínicí kryt modulu, dupont dutinky pak nasadíš shora. Přesné rozmístění ukazuje <a href="#model">3D model</a>.</li>
-    <li>Anténu ESP (konec desky s klikatým spojem) otoč ke stěně, ne ke kovu nebo k chladiči L298N.</li>
-    <li>Krabičku dej pod stříšku a kabely ji udělej <strong>odkapovou smyčku</strong> (kabel nejdřív klesne pod krabičku a pak stoupá do vývodky). Zdroj má IP44, takže ho chraň před přímým deštěm.</li>
+    <li>Drill two 12.5 mm holes in the <strong>bottom</strong> wall of the enclosure and screw in the PG7 cable glands. Cables that enter from below do not let water in.</li>
+    <li>Run the cable from the supply through one gland and the cable to the LED string through the other. Tighten the glands so that the cable cannot be moved.</li>
+    <li>Stick the boards down with double-sided foam tape or screw them onto standoffs. <strong>They must not touch each other</strong> (the undersides of the boards have exposed leads).</li>
+    <li>Put the L298N on standoffs and stick their feet to the floor, do not drill into the floor. Lay the ESP pins up and stick it down by the shielding can of the module, then push the dupont sockets on from above. The <a href="#model">3D model</a> shows the exact layout.</li>
+    <li>Turn the ESP antenna (the end of the board with the zigzag trace) towards the wall, not towards metal or the L298N heatsink.</li>
+    <li>Put the enclosure under a small roof and make a <strong>drip loop</strong> in the cables (the cable first drops below the enclosure and then rises into the gland). The supply is IP44, so protect it from direct rain.</li>
   </ul>
 </li>
 </ol>
 
 <h2 id="yaml">ESPHome config</h2>
-<p>Klíče <code>api</code> a <code>ota</code> i údaje k Wi‑Fi se berou ze <code>secrets.yaml</code> v ESPHome Builderu. Vzor je v souboru <code>secrets.yaml.example</code>.</p>
-<div class="code"><button type="button" data-copy="y1">Kopírovat</button><pre id="y1"><code>esphome:
-  name: rampouchy
-  friendly_name: Rampouchy
+<p>The <code>api</code> and <code>ota</code> keys and the Wi‑Fi details are taken from <code>secrets.yaml</code> in ESPHome Builder. A template is in the file <code>secrets.yaml.example</code>.</p>
+<div class="code"><button type="button" data-copy="y1">Copy</button><pre id="y1"><code># Two-wire LED string with anti-parallel LEDs driven by an ESP32-C3 and an L298N
+# Guide and wiring: README.md
+
+esphome:
+  name: led-string
+  friendly_name: LED String
 
 esp32:
   board: esp32-c3-devkitm-1
   framework:
-    type: esp-idf            # phase_angle funguje jen s esp-idf
+    type: esp-idf            # phase_angle only works with esp-idf
 
 logger:
 api:
@@ -540,20 +543,20 @@ globals:
     initial_value: '0'
 
 output:
-  - platform: ledc           # polarita A → L298N IN1
+  - platform: ledc           # polarity A → L298N IN1
     id: out_a
     pin: GPIO4
-    channel: 0               # kanály 0 a 1 sdílí časovač
+    channel: 0               # channels 0 and 1 share a timer
     frequency: 1000Hz
     max_power: 0.48
-  - platform: ledc           # polarita B → L298N IN2, posun o půl periody
+  - platform: ledc           # polarity B → L298N IN2, shifted by half a period
     id: out_b
     pin: GPIO5
     channel: 1
     frequency: 1000Hz
     phase_angle: 180
     max_power: 0.48
-  - platform: template       # hlavní jas ze světla v HA
+  - platform: template       # master brightness from the HA light
     id: master_out
     type: float
     write_action:
@@ -561,7 +564,7 @@ output:
 
 light:
   - platform: monochromatic
-    name: None               # entita = light.rampouchy
+    name: None               # entity = light.led_string
     output: master_out
     restore_mode: RESTORE_DEFAULT_OFF
     default_transition_length: 1s
@@ -572,21 +575,21 @@ select:
     name: "Program"
     optimistic: true
     restore_value: true
-    initial_option: "Svítí"
+    initial_option: "Steady"
     options:
-      - "Svítí"
-      - "Vlny"
-      - "Pomalé střídání"
-      - "Blikání"
-      - "Dýchání"
-      - "Třpyt"
-      - "Rychlé střídání"
-      - "Záblesky"
+      - "Steady"
+      - "Waves"
+      - "Slow alternate"
+      - "Blink"
+      - "Breathe"
+      - "Twinkle"
+      - "Fast alternate"
+      - "Flash"
 
 number:
   - platform: template
     id: speed
-    name: "Rychlost"
+    name: "Speed"
     optimistic: true
     restore_value: true
     min_value: 0.2
@@ -604,10 +607,10 @@ interval:
           const float spd = id(speed).state;
           t += (now - prev) / 1000.0f * spd;
           prev = now;
-          if (t > 628.3185f) t -= 628.3185f;   // 200π, ať float neztrácí přesnost
+          if (t &gt; 628.3185f) t -= 628.3185f;   // 200π, so the float keeps its precision
 
           const float m = id(master);
-          if (m <= 0.001f) { id(out_a).set_level(0); id(out_b).set_level(0); return; }
+          if (m &lt;= 0.001f) { id(out_a).set_level(0); id(out_b).set_level(0); return; }
 
           float a = 1, b = 1;
           switch (id(program).active_index().value_or(0)) {
@@ -624,49 +627,52 @@ interval:
               a = ta; b = tb; break;
             case 6:  a = fmodf(t * 4, 1.0f) &lt; 0.5f ? 1 : 0; b = 1 - a; break;
             case 7:  a = b = fmodf(t, 1.0f) &lt; 0.06f ? 1 : 0.15f; break;
-            default: break;   // Svítí
+            default: break;   // Steady
           }
           id(out_a).set_level(a * m);
           id(out_b).set_level(b * m);</code></pre></div>
 
-<h2>Automatizace v Home Assistantu</h2>
-<p>Příklad: za soumraku zapnout s programem Vlny a ve 23:00 plynule zhasnout.</p>
-<div class="code"><button type="button" data-copy="y2">Kopírovat</button><pre id="y2"><code>- alias: Rampouchy – soumrak
+<h2>Automation in Home Assistant</h2>
+<p>Example: turn on at dusk with the Waves program and fade out at 23:00.</p>
+<div class="code"><button type="button" data-copy="y2">Copy</button><pre id="y2"><code># Example: a quarter of an hour before sunset turn the string on with the Waves
+# program, at 23:00 fade it out. Check the real entity names in the device settings.
+
+- alias: LED string – dusk
   triggers:
     - trigger: sun
       event: sunset
       offset: "-00:15:00"
   actions:
     - action: select.select_option
-      target: { entity_id: select.rampouchy_program }
-      data: { option: "Vlny" }
+      target: { entity_id: select.led_string_program }
+      data: { option: "Waves" }
     - action: light.turn_on
-      target: { entity_id: light.rampouchy }
+      target: { entity_id: light.led_string }
       data: { brightness_pct: 80, transition: 5 }
 
-- alias: Rampouchy – večer vypnout
+- alias: LED string – off for the night
   triggers:
     - trigger: time
       at: "23:00:00"
   actions:
     - action: light.turn_off
-      target: { entity_id: light.rampouchy }
+      target: { entity_id: light.led_string }
       data: { transition: 10 }</code></pre></div>
-<p>Názvy entit si ověř v HA (Nastavení → Zařízení → Rampouchy). Mohou se mírně lišit.</p>
+<p>Check the entity names in HA (Settings → Devices → LED String). They may differ slightly.</p>
 
-<h2>Když něco nefunguje</h2>
+<h2>Troubleshooting</h2>
 <div class="tablewrap"><table>
-<thead><tr><th>Příznak</th><th>Pravděpodobná příčina</th><th>Co udělat</th></tr></thead>
+<thead><tr><th>Symptom</th><th>Likely cause</th><th>What to do</th></tr></thead>
 <tbody>
-<tr><td>Nesvítí nic, ESP je online</td><td>L298N nemá napájenou logiku</td><td>Zkontroluj vodič ESP <code>5V</code> → L298N <code>+5V</code> a nasazený jumper ENA.</td></tr>
-<tr><td>Svítí jen jedna polovina</td><td>Chybí jeden signál</td><td>Zkontroluj <code>GPIO5</code> → <code>IN2</code> (nebo <code>GPIO4</code> → <code>IN1</code>) a v logu ESPHome hledej chybu u <code>ledc</code>.</td></tr>
-<tr><td>Svítí, ale v programech nic nebliká</td><td>Program je „Svítí“, nebo je rychlost na minimu</td><td>Přepni program a posuň rychlost na 1.</td></tr>
-<tr><td>Kompilace hlásí chybu u <code>phase_angle</code></td><td>Framework Arduino</td><td>V <code>esp32:</code> musí být <code>framework: type: esp-idf</code>.</td></tr>
-<tr><td>ESP se restartuje</td><td>Slabé napájení nebo vadný USB kabel</td><td>Vyměň USB kabel a změř, jestli step-down dává 5 V.</td></tr>
-<tr><td>Na kameře mobilu LED blikají nebo mají pruhy</td><td>Nízká frekvence PWM</td><td>U obou výstupů nastav <code>frequency: 2000Hz</code>.</td></tr>
-<tr><td>Světla po několika hodinách zhasnou a ESP je nedostupné</td><td>Na zdroji je zapnutý časovač</td><td>Vypni časovač tlačítkem na zdroji. Zapínání a vypínání má řídit Home Assistant.</td></tr>
-<tr><td>O něco tmavší než s původním adaptérem</td><td>L298N ztratí asi 2 V</td><td>To je normální. Pokud ti to vadí, nahraď L298N modulem DRV8871 (YAML se nemění).</td></tr>
-<tr><td>L298N je horký</td><td>Zkrat nebo velký proud</td><td>Hned odpoj a zkontroluj, jestli se nedotýkají vodiče OUT1 a OUT2.</td></tr>
+<tr><td>Nothing lights up, the ESP is online</td><td>The L298N logic is not powered</td><td>Check the wire ESP <code>5V</code> → L298N <code>+5V</code> and that the ENA jumper is fitted.</td></tr>
+<tr><td>Only one half lights up</td><td>One signal is missing</td><td>Check <code>GPIO5</code> → <code>IN2</code> (or <code>GPIO4</code> → <code>IN1</code>) and look for an error at <code>ledc</code> in the ESPHome log.</td></tr>
+<tr><td>It lights up, but nothing blinks in the programs</td><td>The program is “Steady”, or the speed is at minimum</td><td>Switch the program and move the speed to 1.</td></tr>
+<tr><td>Compilation reports an error at <code>phase_angle</code></td><td>Arduino framework</td><td>In <code>esp32:</code> there must be <code>framework: type: esp-idf</code>.</td></tr>
+<tr><td>The ESP keeps restarting</td><td>Weak power or a faulty USB cable</td><td>Replace the USB cable and measure whether the step-down converter delivers 5 V.</td></tr>
+<tr><td>On a phone camera the LEDs flicker or show bands</td><td>Low PWM frequency</td><td>Set <code>frequency: 2000Hz</code> on both outputs.</td></tr>
+<tr><td>The lights go out after a few hours and the ESP is unreachable</td><td>The timer on the supply is on</td><td>Turn the timer off with the button on the supply. Switching on and off should be handled by Home Assistant.</td></tr>
+<tr><td>A little dimmer than with the original adapter</td><td>The L298N drops about 2 V</td><td>That is normal. If it bothers you, replace the L298N with a DRV8871 module (the YAML stays the same).</td></tr>
+<tr><td>The L298N is hot</td><td>Short circuit or high current</td><td>Disconnect at once and check that the OUT1 and OUT2 wires are not touching.</td></tr>
 </tbody></table></div>
 </div>
 
@@ -674,18 +680,18 @@ interval:
 (function(){
   document.querySelectorAll('.step input[type=checkbox]').forEach(function(cb){
     var step = cb.closest('.step');
-    try { if (localStorage.getItem('rampouchy-'+cb.id) === '1') { cb.checked = true; step.classList.add('done'); } } catch(e){}
+    try { if (localStorage.getItem('led-string-'+cb.id) === '1') { cb.checked = true; step.classList.add('done'); } } catch(e){}
     cb.addEventListener('change', function(){
       step.classList.toggle('done', cb.checked);
-      try { localStorage.setItem('rampouchy-'+cb.id, cb.checked ? '1' : '0'); } catch(e){}
+      try { localStorage.setItem('led-string-'+cb.id, cb.checked ? '1' : '0'); } catch(e){}
     });
   });
   document.querySelectorAll('[data-copy]').forEach(function(btn){
     btn.addEventListener('click', function(){
       var el = document.getElementById(btn.getAttribute('data-copy'));
       var text = el.innerText;
-      var done = function(){ btn.textContent = 'Zkopírováno'; setTimeout(function(){ btn.textContent = 'Kopírovat'; }, 1600); };
-      var fallback = function(){ var r = document.createRange(); r.selectNodeContents(el); var s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = 'Označeno – Cmd+C'; };
+      var done = function(){ btn.textContent = 'Copied'; setTimeout(function(){ btn.textContent = 'Copy'; }, 1600); };
+      var fallback = function(){ var r = document.createRange(); r.selectNodeContents(el); var s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = 'Selected – Cmd+C'; };
       try { navigator.clipboard.writeText(text).then(done, fallback); } catch(e){ fallback(); }
     });
   });
@@ -700,7 +706,7 @@ interval:
 const $=s=>document.querySelector(s);
 const host=$('#m-view'), labelLayer=$('#m-labels');
 function fallback(){const d=document.createElement('p');d.className='m-fallback';
-  d.textContent='3D pohled se nepodařilo spustit (prohlížeč nepovolil WebGL). Zapojení najdeš ve schématu a v tabulce spojů výše.';
+  d.textContent='The 3D view could not start (the browser did not allow WebGL). You can find the wiring in the diagram and in the connection table above.';
   host.appendChild(d);host.style.aspectRatio='auto';}
 if(!window.THREE){fallback();return;}
 let renderer;
@@ -710,7 +716,7 @@ const PI=Math.PI;
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
 host.insertBefore(renderer.domElement,labelLayer);
 
-/* fotky jako textury: nejdřív načíst, pak stavět (klony textur potřebují hotový obrázek) */
+/* photos as textures: load first, then build (texture clones need a finished image) */
 const TEX={};
 function loadTex(name,url){return new Promise(res=>{new THREE.TextureLoader().load(url,t=>{t.anisotropy=renderer.capabilities.getMaxAnisotropy();TEX[name]=t;res();},undefined,()=>res());});}
 Promise.resolve().then(start);
@@ -722,14 +728,14 @@ scene.add(new THREE.HemisphereLight(0xffffff,0x7c8490,.95));
 const sun=new THREE.DirectionalLight(0xffffff,.75);sun.position.set(90,220,160);scene.add(sun);
 const fill=new THREE.DirectionalLight(0xffffff,.3);fill.position.set(-140,90,-120);scene.add(fill);
 
-/* ---------- stavební funkce (1 jednotka = 1 mm, Y nahoru, dno krabičky v y = 0) ---------- */
+/* ---------- building functions (1 unit = 1 mm, Y up, enclosure floor at y = 0) ---------- */
 const M=(color,o)=>new THREE.MeshStandardMaterial(Object.assign({color,roughness:.62,metalness:.05},o||{}));
 const METAL=(color)=>M(color,{roughness:.32,metalness:.75});
 function photo(name,u0,v0,u1,v1,fb){const t=TEX[name];if(!t)return M(fb);
   const c=t.clone();c.repeat.set(u1-u0,v1-v0);c.offset.set(u0,v0);c.needsUpdate=true;
   const m=new THREE.MeshBasicMaterial({map:c});m.userData.photo=true;return m;}
 function box(w,h,d,mat,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);return m;}
-// kvádr s vlastním materiálem na horní / spodní stěně
+// box with its own material on the top / bottom face
 function boxF(w,h,d,side,top,bottom,x,y,z){return box(w,h,d,[side,side,top||side,bottom||side,side,side],x,y,z);}
 function cyl(r,h,mat,x,y,z,seg,r2){const m=new THREE.Mesh(new THREE.CylinderGeometry(r2==null?r:r2,r,h,seg||24),mat);m.position.set(x,y,z);return m;}
 function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t;}
@@ -749,10 +755,10 @@ function part(id,name,desc,home,ex,delay,labelAt,labelMinT){
   g.userData.partId=id;P[id]=p;return p;}
 function anchor(p,name,x,y,z,dx,dy,dz){const o=new THREE.Object3D();o.position.set(x,y,z);o.userData.dir=new THREE.Vector3(dx,dy,dz);p.group.add(o);p.anchors[name]=o;}
 
-/* ---------- krabička (světle šedý plast, stěny průhledné, aby bylo vidět dovnitř) ---------- */
+/* ---------- enclosure (light grey plastic, walls transparent so you can see inside) ---------- */
 const boxMat=()=>M(0xc9ccd0,{transparent:true,opacity:.3,depthWrite:false,roughness:.8});
 {
-  const p=part('krabicka','Krabička U‑01‑52','IP65, 120 × 120 × 60 mm. Vývodky jsou ve stěně, která bude po montáži dole, aby do nich nezatékalo. Do dna nevrtej, krabička by přestala těsnit. V modelu jsou stěny průhledné, ve skutečnosti je plast šedý.',V(0,0,0),V(0,0,0),0,V(62,4,62),.25);
+  const p=part('enclosure','Enclosure U‑01‑52','IP65, 120 × 120 × 60 mm. The glands are in the wall that will be at the bottom once mounted, so that water does not run into them. Do not drill into the floor, the enclosure would stop sealing. In the model the walls are transparent, in reality the plastic is grey.',V(0,0,0),V(0,0,0),0,V(62,4,62),.25);
   const g=p.group, solid=()=>M(0xd3d5d8,{roughness:.85});
   g.add(box(120,3,120,solid(),0,-1.5,0));
   g.add(box(120,37,3,boxMat(),0,18.5,-58.5));g.add(box(120,37,3,boxMat(),0,18.5,58.5));
@@ -762,7 +768,7 @@ const boxMat=()=>M(0xc9ccd0,{transparent:true,opacity:.3,depthWrite:false,roughn
   [-1,1].forEach(s=>[-30,30].forEach(z=>g.add(box(5,3.2,16,M(0x8f959e),s*68,-1.5,z))));
 }
 {
-  const p=part('viko','Víko','Šroubuje se čtyřmi šrouby do mosazných vložek v rozích. Těsnění ve drážce musí zůstat čisté a celé.',V(0,37,0),V(0,112,0),0,V(60,22,-60),.25);
+  const p=part('lid','Lid','Fastened with four screws into the brass inserts in the corners. The seal in the groove must stay clean and intact.',V(0,37,0),V(0,112,0),0,V(60,22,-60),.25);
   const g=p.group, m=()=>M(0xc9ccd0,{transparent:true,opacity:.22,depthWrite:false,roughness:.8});
   g.add(box(120,3,120,m(),0,18.5,0));
   g.add(box(120,17,3,m(),0,8.5,-58.5));g.add(box(120,17,3,m(),0,8.5,58.5));
@@ -770,35 +776,35 @@ const boxMat=()=>M(0xc9ccd0,{transparent:true,opacity:.3,depthWrite:false,roughn
   [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(s=>g.add(cyl(2.6,1.2,METAL(0xb9bdc4),s[0]*53,20.4,s[1]*53,12)));
 }
 
-/* ---------- L298N: rozmístění odměřené z narovnané fotky (688 px = 43 mm) ---------- */
+/* ---------- L298N: layout measured from a rectified photo (688 px = 43 mm) ---------- */
 const L={x:-22,y:15,z:16};
 const Lpx=(x0,y0,x1,y1,fb)=>photo('l298top',x0/688,1-y1/688,x1/688,1-y0/688,fb);
 {
-  const p=part('l298','L298N (H‑můstek)','Stojí na čtyřech sloupcích M3 × 15 mm. Jumper 5V‑EN je vytažený (logiku napájí ESP přes svorku +5V), jumper ENA zůstává nasazený. Svorky OUT1 a OUT2 míří k boční stěně, napájecí svorky k vývodkám.',V(L.x,L.y,L.z),V(0,62,0),.12,V(0,31,-14));
+  const p=part('l298','L298N (H‑bridge)','Stands on four M3 × 15 mm standoffs. The 5V‑EN jumper is removed (the ESP powers the logic through the +5V terminal), the ENA jumper stays fitted. Terminals OUT1 and OUT2 face the side wall, the power terminals face the glands.',V(L.x,L.y,L.z),V(0,62,0),.12,V(0,31,-14));
   const g=p.group, blue=()=>M(0x2a63c4,{roughness:.5}), blk=()=>M(0x17181b), gold=()=>METAL(0xd6b24c), red=()=>M(0xc8231c);
   g.add(boxF(43,1.6,43,red(),Lpx(0,0,688,688,0xc8231c),photo('l298bot',0,0,1,1,0xc8231c),0,.8,0));
-  // chladič a pouzdro L298
+  // heatsink and L298 package
   g.add(box(24,25,2.4,blk(),.5,14.1,-12.3));
   [-14.6,-16.5,-18.4,-20.4].forEach(z=>g.add(box(24,25,1.3,blk(),.5,14.1,z)));
   g.add(box(24,3,10.5,blk(),.5,3.1,-16.2));
   g.add(box(20,16,4.6,M(0x202226),0,12.6,-8.7));
   g.add(cyl(1.7,1.4,METAL(0xb9bdc4),0,16,-6.2,12).rotateX(PI/2));
   [-8.5,-6.1,-3.7,-1.2,1.2,3.7,6.1,8.5].forEach(x=>g.add(box(.5,3.2,.5,METAL(0xc8ccd2),x,3.2,-5.4)));
-  // elektrolyty s potiskem z fotky
+  // electrolytic capacitors with printing from the photo
   [[-6.3,2.6,178,323,302,447],[7.4,8.9,403,428,527,552]].forEach(c=>{
     g.add(cyl(3.75,8,METAL(0xb7bcc4),c[0],5.6,c[1]));g.add(cyl(3.9,1.2,blk(),c[0],2.2,c[1]));
     const top=new THREE.Mesh(new THREE.CircleGeometry(3.7,28),Lpx(c[2],c[3],c[4],c[5],0xb7bcc4));top.rotation.x=-PI/2;put(g,top,c[0],9.62,c[1]);});
-  // svorkovnice: horní plochy z fotky
+  // terminal blocks: top faces from the photo
   g.add(boxF(7.8,10,11.75,blue(),Lpx(10,352,135,540,0x2a63c4),null,-16.97,6.6,6.375));
   g.add(boxF(7.1,10,11.75,blue(),Lpx(575,352,688,540,0x2a63c4),null,17.95,6.6,6.375));
   g.add(boxF(15.75,10,7.9,blue(),Lpx(100,545,352,672,0x2a63c4),null,-7.375,6.6,16.55));
-  // lišta ENA IN1..IN4 ENB
+  // ENA IN1..IN4 ENB header
   g.add(box(15.6,2.5,2.5,blk(),9.1,2.85,17.9));
   [5.06,7.4,9.75,12.1].forEach(x=>g.add(box(.64,8.5,.64,gold(),x,5.85,17.9)));
   g.add(box(2.4,6,5,blk(),2.56,7.1,16.7));g.add(box(2.4,6,5,blk(),15.6,7.1,16.7));
-  // 5V-EN bez jumperu
+  // 5V-EN without the jumper
   g.add(box(.64,6,.64,gold(),-10.9,4.6,10.6));g.add(box(.64,6,.64,gold(),-8.4,4.6,10.6));
-  // dupont dutinky na IN1, IN2
+  // dupont sockets on IN1, IN2
   [[5.06,'w10'],[7.4,'w11']].forEach(a=>{const d=box(2.4,14,2.5,M(0x121316),a[0],11.1,17.9);d.userData.wireId=a[1];g.add(d);});
   anchor(p,'t12a',-13,5.6,20.5,0,0,1);anchor(p,'t12b',-11.6,5.6,20.5,0,0,1);
   anchor(p,'tgA',-8.1,5.6,20.5,0,0,1);anchor(p,'tgB',-7.25,5.6,20.5,0,0,1);anchor(p,'tgC',-6.4,5.6,20.5,0,0,1);
@@ -807,17 +813,17 @@ const Lpx=(x0,y0,x1,y1,fb)=>photo('l298top',x0/688,1-y1/688,x1/688,1-y0/688,fb);
   anchor(p,'in1',5.06,18.1,17.9,0,1,0);anchor(p,'in2',7.4,18.1,17.9,0,1,0);
 }
 {
-  const p=part('sloupky','Sloupky M3 × 15 mm','Čtyři plastové distanční sloupky pod rohy L298N. Přišroubuj je k desce a jejich paty přilep ke dnu oboustrannou páskou nebo kapkou lepidla.',V(L.x,0,L.z),V(0,24,0),.3,V(-18,8,18),.3);
+  const p=part('standoffs','Standoffs M3 × 15 mm','Four plastic standoffs under the corners of the L298N. Screw them to the board and stick their feet to the floor with double-sided tape or a drop of glue.',V(L.x,0,L.z),V(0,24,0),.3,V(-18,8,18),.3);
   [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(s=>p.group.add(cyl(3.2,15,M(0xe9e6da),s[0]*18.1,7.5,s[1]*18.1,6)));
 }
 {
-  const p=part('srouby','Šrouby M3 × 6','Čtyři šroubky shora skrz rohy desky L298N do sloupků.',V(L.x,L.y+1.6,L.z),V(0,96,0),.04,V(18,6,-18),.3);
+  const p=part('screws','Screws M3 × 6','Four small screws from above through the corners of the L298N board into the standoffs.',V(L.x,L.y+1.6,L.z),V(0,96,0),.04,V(18,6,-18),.3);
   [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(s=>{p.group.add(cyl(2.7,1.8,METAL(0xb9bdc4),s[0]*18.1,.9,s[1]*18.1,14));p.group.add(cyl(1.4,6,METAL(0xa9adb4),s[0]*18.1,-3,s[1]*18.1,10));});
 }
 
-/* ---------- kondenzátor (potisk kreslený podle fotky) ---------- */
+/* ---------- capacitor (printing drawn from the photo) ---------- */
 {
-  const p=part('kond','Kondenzátor 100 µF / 63 V','Nožičky jdou přímo do svorek L298N: delší (+) do +12V, strana se světlým pruhem (−) do GND. Tlumí špičky na napájení při přepínání můstku.',V(0,0,0),V(0,56,26),.08,V(-31.75,41,40.5));
+  const p=part('cap','Capacitor 100 µF / 63 V','The legs go straight into the L298N terminals: the longer one (+) into +12V, the side with the light stripe (−) into GND. It damps spikes on the supply when the bridge switches.',V(0,0,0),V(0,56,26),.08,V(-31.75,41,40.5));
   const g=p.group, leg=()=>METAL(0xc8ccd2), cx=-31.75, cz=40.5;
   const sleeve=canvasTex(512,128,(c,W,H)=>{c.fillStyle='#17181b';c.fillRect(0,0,W,H);
     c.fillStyle='#c9ccd1';c.fillRect(W*.19,0,W*.12,H);c.fillStyle='#17181b';c.font='700 34px Arial';c.textAlign='center';c.textBaseline='middle';
@@ -827,15 +833,15 @@ const Lpx=(x0,y0,x1,y1,fb)=>photo('l298top',x0/688,1-y1/688,x1/688,1-y0/688,fb);
   [cx-2.5,cx+2.5].forEach(x=>{g.add(box(.6,6,.6,leg(),x,23.4,cz));g.add(box(.6,.6,6.5,leg(),x,20.6,cz-3));});
 }
 
-/* ---------- ESP32-C3-DevKitM-1 (leží vývody nahoru; strana se součástkami nese fotku) ---------- */
-// fotka je otočená o 180°, tedy tak, jak je deska vidět zespodu v této poloze: x ∈ ±12.7, z ∈ −24.97 … 20.96
+/* ---------- ESP32-C3-DevKitM-1 (lies pins up; the component side carries the photo) ---------- */
+// the photo is rotated by 180°, i.e. the way the board is seen from below in this position: x ∈ ±12.7, z ∈ −24.97 … 20.96
 const Eface=(cx,cz,w,d,fb)=>photo('esptop',(cx-w/2+12.7)/25.4,(cz-d/2+24.97)/45.93,(cx+w/2+12.7)/25.4,(cz+d/2+24.97)/45.93,fb);
 {
-  const p=part('esp','ESP32‑C3‑DevKitM‑1','Leží vývody nahoru, přilepený pěnovou páskou za stínicí kryt modulu, takže dupont dutinky nasadíš shora. Popisky pinů jsou natištěné i na spodní straně desky, kterou teď vidíš. Anténa míří do rohu dál od chladiče a vývodek. Stranu se součástkami uvidíš při prohlížení samostatně.',V(-15,0,-38),V(0,42,0),.2,V(0,27,-8));
+  const p=part('esp','ESP32‑C3‑DevKitM‑1','Lies pins up, stuck down with foam tape by the shielding can of the module, so you push the dupont sockets on from above. The pin labels are also printed on the underside of the board, which you see now. The antenna points into the corner away from the heatsink and the glands. You will see the component side when you inspect the part on its own.',V(-15,0,-38),V(0,42,0),.2,V(0,27,-8));
   const g=p.group;g.rotation.y=PI/2;
   const pcb=()=>M(0x1a1c20,{roughness:.5}), blk=()=>M(0x16171a), gold=()=>METAL(0xd6b24c), sil=()=>METAL(0xc9cdd3);
   g.add(boxF(25.4,1.6,39,pcb(),null,Eface(0,0,25.4,39,0x1a1c20),0,5.3,0));
-  g.add(boxF(13.46,.8,16.63,pcb(),null,Eface(0,-16.66,13.46,16.63,0x1a1c20),0,4.1,-16.66)); // modul s anténou přesahuje okraj
+  g.add(boxF(13.46,.8,16.63,pcb(),null,Eface(0,-16.66,13.46,16.63,0x1a1c20),0,4.1,-16.66)); // the module with the antenna overhangs the edge
   g.add(boxF(12.6,2.2,10.75,sil(),null,Eface(0,-14.2,12.6,10.75,0xc9cdd3),0,2.6,-14.2));
   g.add(boxF(6.9,2.6,5.5,sil(),null,Eface(0,18.2,6.9,5.5,0xc9cdd3),0,3.2,18.2));               // micro-USB
   [-7.6,7.6].forEach(x=>g.add(boxF(3.6,1.6,4.8,sil(),null,Eface(x,16.6,3.6,4.8,0xc9cdd3),x,3.7,16.6)));
@@ -857,9 +863,9 @@ const Eface=(cx,cz,w,d,fb)=>photo('esptop',(cx-w/2+12.7)/25.4,(cz-d/2+24.97)/45.
   anchor(p,'p5v',11.43,22.6,-17.78+33.02,0,1,0);anchor(p,'pgnd',11.43,22.6,-17.78+35.56,0,1,0);
 }
 
-/* ---------- step-down (vymodelovaný podle fotky) ---------- */
+/* ---------- step-down (modelled from the photo) ---------- */
 {
-  const p=part('sd','Step‑down 6–40 V → USB 5 V','Z 31 V dělá 5 V pro ESP. Vstupní svorka míří k vývodkám, USB zásuvka k zadní stěně. Lepí se ke dnu pěnovou páskou. Displej ukazuje napětí.',V(43,0,18),V(0,42,0),.25,V(0,19,6));
+  const p=part('sd','Step‑down 6–40 V → USB 5 V','Turns 31 V into 5 V for the ESP. The input terminal faces the glands, the USB socket faces the rear wall. It is stuck to the floor with foam tape. The display shows the voltage.',V(43,0,18),V(0,42,0),.25,V(0,19,6));
   const g=p.group, sil=()=>METAL(0xc9cdd3);
   const silk=canvasTex(210,600,(c,W,H)=>{c.fillStyle='#1b3f9e';c.fillRect(0,0,W,H);c.fillStyle='#e8ecf5';c.font='600 15px ui-monospace,Menlo,monospace';
     c.save();c.translate(196,470);c.rotate(-PI/2);c.fillText('IN-',0,0);c.restore();c.save();c.translate(22,130);c.rotate(-PI/2);c.fillText('PWR GND',0,0);c.restore();
@@ -880,12 +886,12 @@ const Eface=(cx,cz,w,d,fb)=>photo('esptop',(cx-w/2+12.7)/25.4,(cz-d/2+24.97)/45.
   anchor(p,'inN',-2.5,7.1,30,0,0,1);anchor(p,'inP',2.5,7.1,30,0,0,1);
 }
 {
-  const p=part('paska','Pěnová páska','Oboustranná montážní páska pod ESP a pod step‑down. Spodky desek se nesmí dotýkat ničeho vodivého.',V(0,0,0),V(0,10,0),.36,V(43,3,-6),.35);
+  const p=part('tape','Foam tape','Double-sided mounting tape under the ESP and under the step‑down. The undersides of the boards must not touch anything conductive.',V(0,0,0),V(0,10,0),.36,V(43,3,-6),.35);
   p.group.add(box(18,1.5,52,M(0xf3f1ea),43,.75,18));
   p.group.add(box(11,1.5,10,M(0xf3f1ea),-29.2,.75,-38));
 }
 
-/* ---------- vývodky PG7 (poniklovaná mosaz, jako na fotce) ---------- */
+/* ---------- PG7 glands (nickel-plated brass, as in the photo) ---------- */
 function gland(id,name,desc,x,cableColor,tagText,labelZ){
   const p=part(id,name,desc,V(x,18,57),V(0,0,50),.05,V(0,5,labelZ));p.tag=tagText;
   const g=p.group, ni=()=>M(0xc3c6cb,{roughness:.25,metalness:.85}), rz=m=>{m.rotation.x=PI/2;return m;};
@@ -897,13 +903,13 @@ function gland(id,name,desc,x,cableColor,tagText,labelZ){
   g.add(rz(cyl(2.3,56,M(cableColor,{roughness:.8}),0,0,20)));
   return p;}
 {
-  const a=gland('vA','Vývodka PG7 – zdroj','Tudy vede kabel od zdroje EMOS (30–31 V). Zdroj sám zůstává venku. Vývodku dotáhni, aby kabelem nešlo pohnout.',-16,0x24272d,'kabel od zdroje 30–31 V',30);
+  const a=gland('vA','PG7 gland – supply','The cable from the EMOS supply (30–31 V) runs through here. The supply itself stays outside. Tighten the gland so that the cable cannot be moved.',-16,0x24272d,'cable from the supply 30–31 V',30);
   anchor(a,'p',-1.1,0,-8,0,0,-1);anchor(a,'n',1.1,0,-8,0,0,-1);
-  const b=gland('vB','Vývodka PG7 – rampouchy','Tudy vede dvoužilový kabel k řetězu (odstřižený za zelenou spojkou původního adaptéru).',-40,0x1f4a33,'kabel k rampouchům',47);
+  const b=gland('vB','PG7 gland – LED string','The two-core cable to the string runs through here (cut after the green coupler of the original adapter).',-40,0x1f4a33,'cable to the LED string',47);
   anchor(b,'a',-1.1,0,-8,0,0,-1);anchor(b,'b',1.1,0,-8,0,0,-1);
 }
 
-/* ---------- vodiče ---------- */
+/* ---------- wires ---------- */
 const WIRES=[
  {id:'w1',from:['vA','p'],to:['l298','t12a'],c:'--pos',r:.8,la:3,lb:5,mid:[]},
  {id:'w2',from:['vA','n'],to:['l298','tgA'],c:'--gnd',r:.8,la:3,lb:5,mid:[]},
@@ -935,28 +941,28 @@ function buildWires(){
   });
 }
 
-/* ---------- spoje (stejné pořadí jako tabulka spojů) ---------- */
+/* ---------- connections (same order as the connection table) ---------- */
 const CONNS=[
- {a:'Zdroj +',b:'L298N svorka +12V',how:'kabel ze zdroje, vodič označený jako plus',wire:'w1',c:'--pos',parts:['vA','l298']},
- {a:'Zdroj −',b:'L298N svorka GND',how:'kabel ze zdroje',wire:'w2',c:'--gnd',parts:['vA','l298']},
- {a:'L298N +12V',b:'Step‑down IN+',how:'krátký vodič, ve svorce společně se zdrojem',wire:'w3',c:'--pos',parts:['l298','sd']},
- {a:'L298N GND',b:'Step‑down IN−',how:'krátký vodič, ve stejné svorce',wire:'w4',c:'--gnd',parts:['l298','sd']},
- {a:'Kondenzátor +',b:'L298N +12V',how:'delší nožička přímo do svorky',part:'kond',c:'--pos',parts:['kond','l298']},
- {a:'Kondenzátor −',b:'L298N GND',how:'nožička u světlého pruhu přímo do svorky',part:'kond',c:'--gnd',parts:['kond','l298']},
- {a:'Step‑down USB',b:'ESP32‑C3 micro‑USB',how:'krátký USB kabel',wire:'w7',c:'--usb',parts:['sd','esp']},
- {a:'ESP32‑C3 GND',b:'L298N GND',how:'dupont, jeden konec ustřižený a odizolovaný',wire:'w8',c:'--gnd',parts:['esp','l298'],foto:'dupont'},
- {a:'ESP32‑C3 5V',b:'L298N +5V',how:'dupont, jeden konec ustřižený a odizolovaný',wire:'w9',c:'--v5',parts:['esp','l298'],foto:'dupont'},
- {a:'ESP32‑C3 GPIO4',b:'L298N IN1',how:'dupont F‑F',wire:'w10',c:'--sig',parts:['esp','l298'],foto:'dupont'},
- {a:'ESP32‑C3 GPIO5',b:'L298N IN2',how:'dupont F‑F',wire:'w11',c:'--sig2',parts:['esp','l298'],foto:'dupont'},
- {a:'L298N OUT1',b:'Rampouchy drát 1',how:'kabel řetězu',wire:'w12',c:'--out',parts:['l298','vB']},
- {a:'L298N OUT2',b:'Rampouchy drát 2',how:'kabel řetězu',wire:'w13',c:'--out',parts:['l298','vB']}
+ {a:'Supply +',b:'L298N terminal +12V',how:'cable from the supply, the wire marked as plus',wire:'w1',c:'--pos',parts:['vA','l298']},
+ {a:'Supply −',b:'L298N terminal GND',how:'cable from the supply',wire:'w2',c:'--gnd',parts:['vA','l298']},
+ {a:'L298N +12V',b:'Step‑down IN+',how:'short wire, in the terminal together with the supply',wire:'w3',c:'--pos',parts:['l298','sd']},
+ {a:'L298N GND',b:'Step‑down IN−',how:'short wire, in the same terminal',wire:'w4',c:'--gnd',parts:['l298','sd']},
+ {a:'Capacitor +',b:'L298N +12V',how:'longer leg straight into the terminal',part:'cap',c:'--pos',parts:['cap','l298']},
+ {a:'Capacitor −',b:'L298N GND',how:'leg by the light stripe straight into the terminal',part:'cap',c:'--gnd',parts:['cap','l298']},
+ {a:'Step‑down USB',b:'ESP32‑C3 micro‑USB',how:'short USB cable',wire:'w7',c:'--usb',parts:['sd','esp']},
+ {a:'ESP32‑C3 GND',b:'L298N GND',how:'dupont, one end cut off and stripped',wire:'w8',c:'--gnd',parts:['esp','l298'],photo:'dupont'},
+ {a:'ESP32‑C3 5V',b:'L298N +5V',how:'dupont, one end cut off and stripped',wire:'w9',c:'--v5',parts:['esp','l298'],photo:'dupont'},
+ {a:'ESP32‑C3 GPIO4',b:'L298N IN1',how:'dupont F‑F',wire:'w10',c:'--sig',parts:['esp','l298'],photo:'dupont'},
+ {a:'ESP32‑C3 GPIO5',b:'L298N IN2',how:'dupont F‑F',wire:'w11',c:'--sig2',parts:['esp','l298'],photo:'dupont'},
+ {a:'L298N OUT1',b:'LED string wire 1',how:'string cable',wire:'w12',c:'--out',parts:['l298','vB']},
+ {a:'L298N OUT2',b:'LED string wire 2',how:'string cable',wire:'w13',c:'--out',parts:['l298','vB']}
 ];
-const FOTO={};
-/* popisky svorek a pinů přesně v místech, kam vodiče vedou */
+const PHOTOS={};
+/* labels of terminals and pins exactly where the wires lead */
 const PINS=[['l298','t12a','+12V'],['l298','tgB','GND'],['l298','t5','+5V'],['l298','out1','OUT1'],['l298','out2','OUT2'],['l298','in1','IN1'],['l298','in2','IN2'],
   ['esp','p4','GPIO4'],['esp','p5','GPIO5'],['esp','p5v','5V'],['esp','pgnd','GND'],['sd','inP','IN+'],['sd','inN','IN−']];
 
-/* ---------- stav ---------- */
+/* ---------- state ---------- */
 const S={t:0,sel:null,dirty:true,labels:true,pins:true,iso:null};
 if(host.clientWidth<480){S.pins=false;$('#m-chk-pins').checked=false;}
 const ease=k=>k*k*(3-2*k);
@@ -970,7 +976,7 @@ function setExplode(t){
   buildWires();S.dirty=true;
 }
 
-/* ---------- kamera ---------- */
+/* ---------- camera ---------- */
 let controls;
 if(THREE.OrbitControls){
   controls=new THREE.OrbitControls(camera,renderer.domElement);
@@ -999,7 +1005,7 @@ function fitIso(name){
 }
 controls.target.set(0,18,0);camera.position.set(170,203,260);camera.lookAt(controls.target);
 
-/* ---------- popisky v HTML ---------- */
+/* ---------- labels in HTML ---------- */
 const tags=[],pins=[];
 Object.values(P).forEach(p=>{
   const b=document.createElement('button');b.type='button';b.className='m-tag';b.textContent=p.tag||p.name.replace(/ \(.*| –.*| 6–.*| 100.*| M3.*/,'');
@@ -1020,7 +1026,7 @@ function placeTags(){
     t.o.getWorldPosition(tv);at(t.el,w,h,'-130%');});
 }
 
-/* ---------- výběr a zvýraznění ---------- */
+/* ---------- selection and highlighting ---------- */
 const eachMat=(o,fn)=>{if(Array.isArray(o.material))o.material.forEach(fn);else fn(o.material);};
 function paint(){
   const accent=new THREE.Color(css('--accent')||'#b8650f'),black=new THREE.Color(0);
@@ -1035,29 +1041,29 @@ function paint(){
   buildWires();S.dirty=true;
 }
 const dK=$('#m-d-kicker'),dT=$('#m-d-title'),dX=$('#m-d-text'),dL=$('#m-d-list'),dP=$('#m-photos'),bIso=$('#m-iso');
-function showPhotos(key){dP.textContent='';const list=FOTO[key];dP.hidden=!list;if(!list)return;
+function showPhotos(key){dP.textContent='';const list=PHOTOS[key];dP.hidden=!list;if(!list)return;
   list.forEach(f=>{const fig=document.createElement('figure'),im=document.createElement('img'),cap=document.createElement('figcaption');
     im.src=f[0];im.alt=f[1];im.loading='lazy';cap.textContent=f[1];fig.append(im,cap);dP.appendChild(fig);});}
 function select(sel){
   if(sel&&S.sel&&sel.type===S.sel.type&&sel.id===S.sel.id)sel=null;
   if(S.iso&&!(sel&&sel.type==='part'&&sel.id===S.iso))isolate(null);
   S.sel=sel;dL.textContent='';dL.hidden=true;bIso.hidden=!(sel&&sel.type==='part');
-  if(!sel){dK.textContent='Vybraný díl';dT.textContent='Klikni na díl nebo vodič';dX.textContent='V modelu i v seznamech níže. Vybraný díl se zvýrazní, u vodiče ostatní zprůhlední.';showPhotos(null);}
-  else if(sel.type==='part'){const p=P[sel.id];dK.textContent='Díl';dT.textContent=p.name;dX.textContent=p.desc;showPhotos(sel.id);
+  if(!sel){dK.textContent='Selected part';dT.textContent='Click a part or a wire';dX.textContent='In the model or in the lists below. The selected part is highlighted; for a wire, the others turn transparent.';showPhotos(null);}
+  else if(sel.type==='part'){const p=P[sel.id];dK.textContent='Part';dT.textContent=p.name;dX.textContent=p.desc;showPhotos(sel.id);
     CONNS.forEach((c,i)=>{if(c.parts.indexOf(p.id)<0)return;const li=document.createElement('li');li.textContent=(i+1)+'. '+c.a+' → '+c.b;dL.appendChild(li);});
     dL.hidden=!dL.children.length;}
-  else{const i=CONNS.findIndex(c=>c.wire===sel.id),c=CONNS[i];dK.textContent='Spoj '+(i+1)+' z 13';dT.textContent=c.a+' → '+c.b;dX.textContent='Vodič: '+c.how+'.';showPhotos(c.foto);}
+  else{const i=CONNS.findIndex(c=>c.wire===sel.id),c=CONNS[i];dK.textContent='Connection '+(i+1)+' of 13';dT.textContent=c.a+' → '+c.b;dX.textContent='Wire: '+c.how+'.';showPhotos(c.photo);}
   document.querySelectorAll('#m-parts .m-btn').forEach(b=>b.setAttribute('aria-pressed',String(!!sel&&sel.type==='part'&&b.dataset.id===sel.id)));
   document.querySelectorAll('#m-conns button').forEach(b=>{const c=CONNS[+b.dataset.i];
     b.setAttribute('aria-pressed',String(!!sel&&((sel.type==='wire'&&c.wire===sel.id)||(sel.type==='part'&&c.part===sel.id))));});
   tags.forEach(t=>t.el.setAttribute('aria-pressed',String(!!sel&&sel.type==='part'&&t.p.id===sel.id)));
   paint();
 }
-/* samostatné prohlížení jednoho dílu */
+/* inspecting one part on its own */
 const slider=$('#m-explode');
 function isolate(id){
-  S.iso=id;bIso.textContent=id?'Zpět do sestavy':'Prohlédnout samostatně';
-  Object.values(P).forEach(p=>{p.group.visible=id?p.id===id:(p.id!=='viko'||$('#m-chk-lid').checked);});
+  S.iso=id;bIso.textContent=id?'Back to the assembly':'Inspect on its own';
+  Object.values(P).forEach(p=>{p.group.visible=id?p.id===id:(p.id!=='lid'||$('#m-chk-lid').checked);});
   wireGroup.visible=!id&&$('#m-chk-wires').checked;
   slider.disabled=!!id;$('#m-btn-explode').disabled=!!id;$('#m-btn-assemble').disabled=!!id;
   if(id)fitIso('iso');else setView('iso');
@@ -1065,7 +1071,7 @@ function isolate(id){
 }
 bIso.addEventListener('click',()=>{if(S.iso)isolate(null);else if(S.sel&&S.sel.type==='part')isolate(S.sel.id);});
 
-['l298','esp','sd','kond','vA','vB','sloupky','srouby','paska','krabicka','viko'].forEach(id=>{
+['l298','esp','sd','cap','vA','vB','standoffs','screws','tape','enclosure','lid'].forEach(id=>{
   const b=document.createElement('button');b.type='button';b.className='m-btn';b.dataset.id=id;b.textContent=P[id].name;b.setAttribute('aria-pressed','false');
   b.addEventListener('click',()=>select({type:'part',id}));$('#m-parts').appendChild(b);});
 CONNS.forEach((c,i)=>{
@@ -1076,7 +1082,7 @@ CONNS.forEach((c,i)=>{
   b.append(n,sw,tx);b.addEventListener('click',()=>select(c.wire?{type:'wire',id:c.wire}:{type:'part',id:c.part}));
   li.appendChild(b);$('#m-conns').appendChild(li);});
 
-/* klik v modelu */
+/* click in the model */
 const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();let down=null;
 renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];});
 renderer.domElement.addEventListener('pointerup',e=>{
@@ -1090,13 +1096,13 @@ renderer.domElement.addEventListener('pointerup',e=>{
     for(let n=h.object;n;n=n.parent){if(n.visible===false){hidden=true;break;}if(!wid&&n.userData.wireId)wid=n.userData.wireId;if(n.userData.partId){pid=n.userData.partId;break;}}
     if(hidden)continue;
     if(wid){hit={type:'wire',id:wid};break;}
-    if(pid==='krabicka'||pid==='viko'){if(!shell)shell={type:'part',id:pid};continue;}
+    if(pid==='enclosure'||pid==='lid'){if(!shell)shell={type:'part',id:pid};continue;}
     if(pid){hit={type:'part',id:pid};break;}
   }
   const s=hit||shell;if(s){if(S.sel&&S.sel.type===s.type&&S.sel.id===s.id)return;select(s);}else if(S.sel)select(null);
 });
 
-/* ---------- ovládací prvky ---------- */
+/* ---------- controls ---------- */
 let anim=null;
 slider.addEventListener('input',()=>{if(anim){cancelAnimationFrame(anim);anim=null;}setExplode(slider.value/100);});
 function animateTo(target){
@@ -1107,7 +1113,7 @@ function animateTo(target){
 }
 $('#m-btn-explode').addEventListener('click',()=>animateTo(1));
 $('#m-btn-assemble').addEventListener('click',()=>animateTo(0));
-$('#m-chk-lid').addEventListener('change',e=>{if(!S.iso)P.viko.group.visible=e.target.checked;S.dirty=true;});
+$('#m-chk-lid').addEventListener('change',e=>{if(!S.iso)P.lid.group.visible=e.target.checked;S.dirty=true;});
 $('#m-chk-wires').addEventListener('change',e=>{if(!S.iso)wireGroup.visible=e.target.checked;S.dirty=true;});
 $('#m-chk-labels').addEventListener('change',e=>{S.labels=e.target.checked;S.dirty=true;});
 $('#m-chk-pins').addEventListener('change',e=>{S.pins=e.target.checked;S.dirty=true;});
@@ -1115,14 +1121,14 @@ $('#m-view-iso').addEventListener('click',()=>setView('iso'));
 $('#m-view-top').addEventListener('click',()=>setView('top'));
 $('#m-view-front').addEventListener('click',()=>setView('front'));
 
-/* ---------- vykreslování ---------- */
+/* ---------- rendering ---------- */
 function resize(){const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();S.dirty=true;}
 if(window.ResizeObserver)new ResizeObserver(resize).observe(host);else addEventListener('resize',resize);
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',paint);
 new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 resize();setExplode(0);paint();
 (function loop(){const moved=controls.update();if(moved||S.dirty){S.dirty=false;renderer.render(scene,camera);placeTags();}requestAnimationFrame(loop);})();
-window.__rampouchy={S,P,TEX,camera,controls,setExplode,select,setView,isolate};
+window.__ledString={S,P,TEX,camera,controls,setExplode,select,setView,isolate};
 }
 })();
 

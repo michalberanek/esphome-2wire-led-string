@@ -1,263 +1,262 @@
-# Dvouvodičový vánoční LED řetěz v Home Assistantu (ESP32‑C3 + L298N + ESPHome)
+# Two‑wire LED Christmas string in Home Assistant (ESP32‑C3 + L298N + ESPHome)
 
-Návod, jak z běžného dvouvodičového LED řetězu s vestavěným ovladačem efektů udělat světlo v Home Assistantu: zapnutí a vypnutí, plynulé stmívání, 8 programů a nastavitelná rychlost efektů. Původní ovladač, který si po výpadku proudu nepamatuje režim, se nahradí deskou ESP32‑C3 a H‑můstkem L298N.
+A guide to turning an ordinary two‑wire LED string with a built‑in effect controller into a Home Assistant light: on and off, smooth dimming, 8 programs and adjustable effect speed. The original controller, which forgets its mode after every power cut, is replaced with an ESP32‑C3 board and an L298N H‑bridge.
 
-> **English summary:** Replace the built‑in 8‑function controller of a two‑wire, anti‑parallel LED Christmas string with an ESP32‑C3, an L298N H‑bridge and ESPHome. You get a dimmable light, 8 effects and an effect‑speed slider in Home Assistant. Tested on one setup only: EMOS D4CW03 icicles (600 LEDs) on a 30 V DC EMOS supply. It should work with any two‑wire string whose LEDs are wired in two anti‑parallel halves and which runs on DC up to 35 V and under 2 A. See [Compatibility](#kompatibilita) for how to check your string. The guide itself is in Czech; the [ESPHome config](rampouchy.yaml) and the [wiring diagram](docs/schema.svg) are usable as they are.
+![Wiring diagram](docs/schema.svg)
 
-![Schéma zapojení](docs/schema.svg)
+## Contents
 
-## Obsah
-
-- [Co to umí](#co-to-umí)
-- [Jak to funguje](#jak-to-funguje)
-- [Kompatibilita](#kompatibilita)
-- [Co budeš potřebovat](#co-budeš-potřebovat)
-- [Zapojení](#zapojení)
-- [Postup krok za krokem](#postup-krok-za-krokem)
+- [Features](#features)
+- [How it works](#how-it-works)
+- [Compatibility](#compatibility)
+- [What you need](#what-you-need)
+- [Wiring](#wiring)
+- [Step by step](#step-by-step)
 - [ESPHome](#esphome)
 - [Home Assistant](#home-assistant)
-- [Když něco nefunguje](#když-něco-nefunguje)
-- [Více řetězů](#více-řetězů)
-- [Soubory v repozitáři](#soubory-v-repozitáři)
+- [Troubleshooting](#troubleshooting)
+- [More than one string](#more-than-one-string)
+- [Files in this repository](#files-in-this-repository)
 
-## Co to umí
+## Features
 
-- **Světlo v Home Assistantu** se stmíváním a plynulým přechodem.
-- **8 programů:** Svítí, Vlny, Pomalé střídání, Blikání, Dýchání, Třpyt, Rychlé střídání, Záblesky.
-- **Rychlost efektů** posuvníkem od 0,2× do 3×.
-- **Pamatuje si stav.** Po výpadku proudu se vrátí k poslednímu programu a rychlosti a světlo obnoví do posledního stavu.
-- **Bez cloudu.** ESPHome komunikuje s Home Assistantem přímo v místní síti.
+- **A light in Home Assistant** with dimming and smooth transitions.
+- **8 programs:** Steady, Waves, Slow alternate, Blink, Breathe, Twinkle, Fast alternate, Flash.
+- **Effect speed** on a slider from 0.2× to 3×.
+- **Remembers its state.** After a power cut it returns to the last program and speed, and the light is restored to its last state.
+- **No cloud.** ESPHome talks to Home Assistant directly on the local network.
 
-## Jak to funguje
+## How it works
 
-Řetěz má dva vodiče a LED jsou v něm zapojené antiparalelně, ve dvou polovinách. Při jedné polaritě svítí polovina A, při opačné polovina B. Původní ovladač polaritu rychle střídá a tím vytváří efekty.
+The string has two wires and its LEDs are wired anti‑parallel, in two halves. With one polarity half A lights up, with the opposite polarity half B. The original controller flips the polarity quickly, and that is how it makes the effects.
 
-H‑můstek L298N umí polaritu přepínat stejně. ESP32 mu posílá dva PWM signály o frekvenci 1000 Hz, posunuté o půl periody. V první půlce periody může svítit jen polovina A, ve druhé jen polovina B. Poměrem obou pulzů se řídí jas každé poloviny zvlášť, a z toho vznikají efekty. Střída je omezená na 48 %, takže se pulzy nikdy nepřekryjí.
+An L298N H‑bridge can flip the polarity in the same way. The ESP32 sends it two PWM signals at 1000 Hz, shifted by half a period. In the first half of the period only half A can be lit, in the second only half B. The ratio of the two pulses sets the brightness of each half separately, and that produces the effects. The duty cycle is capped at 48 %, so the pulses never overlap.
 
-Původní adaptér s ovladačem se nepoužívá. Nedává stálé stejnosměrné napětí a po každém výpadku proudu naběhne do výchozího efektu. Celou sestavu napájí samostatný zdroj se stejnosměrným výstupem.
+The original adapter with the controller is not used. It does not give a steady DC voltage and after every power cut it starts in its default effect. The whole build is powered by a separate supply with a DC output.
 
-## Kompatibilita
+## Compatibility
 
-### Vyzkoušeno
+### Tested
 
-Návod je ověřený na jediné sestavě:
+The guide has been verified on a single setup:
 
-| Díl | Typ |
+| Part | Type |
 |---|---|
-| Řetěz | EMOS D4CW03, rampouchy, 600 LED, teplá bílá, 2 vodiče, příkon 11 W podle štítku |
-| Zdroj | EMOS napájecí zdroj pro spojovací řetězy Standard/Profi, 30 V DC, 12 W, IP44 |
-| Řízení | ESP32‑C3‑DevKitM‑1, modul L298N, ESPHome s frameworkem esp‑idf |
+| String | EMOS D4CW03, icicle lights, 600 LEDs, warm white, 2 wires, 11 W according to the label |
+| Supply | EMOS power supply for connectable Standard/Profi strings, 30 V DC, 12 W, IP44 |
+| Control | ESP32‑C3‑DevKitM‑1, L298N module, ESPHome with the esp‑idf framework |
 
-### Mělo by fungovat
+### Should work
 
-Zapojení nezávisí na značce. Fungovat by měl každý řetěz, který splní všechny tyto podmínky. Kromě sestavy výše to ale není ověřené.
+The wiring does not depend on the brand. Any string that meets all of these conditions should work. Apart from the setup above, though, this has not been verified.
 
-| Podmínka | Proč |
+| Condition | Why |
 |---|---|
-| K řetězu vedou **2 vodiče** | Tři a více vodičů znamenají jiný způsob řízení. |
-| LED jsou zapojené **antiparalelně ve dvou polovinách** | Při jedné polaritě svítí zhruba polovina LED, při opačné druhá polovina. |
-| Napájení je **stejnosměrné, nejvýš 35 V** | Limit modulu L298N a měniče pro ESP. Nejméně asi 9 V kvůli měniči. |
-| Odběr je **pod 2 A** | Limit jednoho kanálu L298N. |
+| **2 wires** lead to the string | Three or more wires mean a different way of driving it. |
+| The LEDs are wired **anti‑parallel in two halves** | With one polarity roughly half of the LEDs light up, with the opposite polarity the other half. |
+| The supply is **DC, 35 V at most** | The limit of the L298N module and of the converter for the ESP. At least about 9 V because of the converter. |
+| The current is **under 2 A** | The limit of one L298N channel. |
 
-Typicky jde o řetězy, závěsy, sítě a rampouchy s adaptérem do zásuvky, na kterém je tlačítko pro přepínání 8 funkcí, a s výstupem kolem 24–31 V. Stejným způsobem pracuje řada řetězů i jiných značek než EMOS.
+Typically these are strings, curtains, nets and icicle lights with a plug‑in adapter that has a button for switching 8 functions and an output of around 24–31 V. Many strings from brands other than EMOS work the same way.
 
-**Jak si řetěz ověřit:** odpoj ho od ovladače a připoj přímo na stejnosměrný zdroj se správným napětím. Musí se rozsvítit přibližně polovina LED. Po prohození vodičů se musí rozsvítit druhá polovina. Podrobně v [kroku 4](#4-ověř-antiparalelní-zapojení-řetězu).
+**How to check your string:** disconnect it from the controller and connect it directly to a DC supply of the right voltage. About half of the LEDs must light up. After swapping the wires, the other half must light up. Details in [step 4](#4-check-that-the-string-is-anti-parallel).
 
-**Zdroj:** potřebuješ zdroj, který dává čisté stejnosměrné napětí shodné s napětím původního adaptéru a má dostatečný výkon. Původní adaptér s vestavěným ovladačem použít nejde. Na 24 V zdroji se řetěz určený pro 30 V nerozsvítí.
+**Supply:** you need a supply that gives clean DC at the same voltage as the original adapter and has enough power. The original adapter with the built‑in controller cannot be used. A string made for 30 V will not light up on a 24 V supply.
 
-### Nefunguje
+### Does not work
 
-| Typ | Důvod |
+| Type | Reason |
 |---|---|
-| Řetězy se 3 a více vodiči | Mají samostatně vyvedené okruhy nebo datový vodič. |
-| Adresovatelné LED (WS2811, WS2812 a podobné) | Řídí se datovým signálem, v ESPHome na to jsou jiné komponenty. |
-| RGB a vícebarevné řetězy s vlastním řadičem | Jiné zapojení. |
-| Řetězy, které svítí celé při jedné polaritě | Nejsou antiparalelní. Stačí na ně jeden MOSFET, H‑můstek je zbytečný. Patří sem i spojovací řetězy EMOS Standard a Profi bez ovladače. |
-| EMOS Premium | Podle údajů prodejce pracuje s 80 V DC, což je nad limitem L298N i měniče. |
-| Řetězy přímo na 230 V bez adaptéru | Nebezpečné napětí, tento návod pro ně neplatí. |
-| Řetězy na baterie nebo USB (3–5 V) | L298N ztrácí asi 2 V a měnič potřebuje aspoň 9 V. Chtělo by to jiný můstek (například DRV8833) a jiné napájení ESP. Nevyzkoušeno. |
+| Strings with 3 or more wires | They have separately wired circuits or a data wire. |
+| Addressable LEDs (WS2811, WS2812 and similar) | They are driven by a data signal; ESPHome has other components for them. |
+| RGB and multicolour strings with their own controller | Different wiring. |
+| Strings that light up completely with one polarity | They are not anti‑parallel. A single MOSFET is enough for them, an H‑bridge is unnecessary. This includes EMOS Standard and Profi connectable strings without a controller. |
+| EMOS Premium | According to the seller's data it runs on 80 V DC, which is above the limit of both the L298N and the converter. |
+| Strings directly on mains voltage without an adapter | Dangerous voltage, this guide does not apply to them. |
+| Battery or USB strings (3–5 V) | The L298N drops about 2 V and the converter needs at least 9 V. They would need a different bridge (for example a DRV8833) and a different supply for the ESP. Not tested. |
 
-## Co budeš potřebovat
+## What you need
 
-### Díly
+### Parts
 
-| Díl | Poznámka |
+| Part | Note |
 |---|---|
-| Zdroj se stejnosměrným výstupem | Stejné napětí jako původní adaptér, výkon s rezervou nad příkonem řetězu. V ověřené sestavě EMOS 30 V DC, 12 W. |
-| ESP32‑C3‑DevKitM‑1 | Jiná deska ESP32 poslouží také, jen uprav `board` a čísla pinů. |
-| Modul L298N | Používá se jen kanál A. |
-| Step‑down měnič 9–40 V → USB 5 V | S pevným výstupem, nic se na něm nenastavuje. |
-| Elektrolytický kondenzátor 100–220 µF, nejméně 50 V | Do napájecích svorek L298N. |
-| Krabička IP65 | V ověřené sestavě 120 × 120 × 60 mm, je v ní dost místa. |
-| 2× kabelová vývodka PG7 | |
-| Dupont kabely F‑F | |
-| Krátký micro‑USB kabel | Z měniče do ESP. |
+| Power supply with a DC output | Same voltage as the original adapter, power with some headroom above the string's consumption. In the tested setup an EMOS 30 V DC, 12 W. |
+| ESP32‑C3‑DevKitM‑1 | Another ESP32 board will do too, just change `board` and the pin numbers. |
+| L298N module | Only channel A is used. |
+| Step‑down converter 9–40 V → USB 5 V | With a fixed output, there is nothing to adjust on it. |
+| Electrolytic capacitor 100–220 µF, at least 50 V | Goes into the L298N power terminals. |
+| IP65 enclosure | 120 × 120 × 60 mm in the tested setup, which leaves plenty of room. |
+| 2× PG7 cable gland | |
+| Dupont jumper wires F‑F | |
+| Short micro‑USB cable | From the converter to the ESP. |
 
-### Nářadí
+### Tools
 
-Multimetr, odizolovací kleště a štípačky, malý plochý šroubovák, vrtačka s vrtákem 12,5 mm (ideálně stupňovitým), smršťovací bužírky nebo izolepa, oboustranná pěnová páska nebo distanční sloupky.
+Multimeter, wire strippers and cutters, a small flat screwdriver, a drill with a 12.5 mm bit (ideally a step bit), heat‑shrink tubing or electrical tape, double‑sided foam tape or standoffs.
 
-## Zapojení
+## Wiring
 
-Schéma je nahoře, tady je totéž po jednotlivých spojích. Rozmístění dílů v krabičce ukazuje [interaktivní 3D model](docs/index.html) (soubor stáhni a otevři v prohlížeči).
+The diagram is at the top; here is the same thing connection by connection. The layout of the parts in the enclosure is shown in the [interactive 3D model](docs/index.html) (download the file and open it in a browser).
 
-| Odkud | Kam | Vodič |
+| From | To | Wire |
 |---|---|---|
-| Zdroj **+** | L298N svorka `+12V` | kabel ze zdroje, vodič označený jako plus |
-| Zdroj **−** | L298N svorka `GND` | kabel ze zdroje |
-| L298N `+12V` | Step‑down `IN+` | krátký vodič, ve svorce společně se zdrojem |
-| L298N `GND` | Step‑down `IN−` | krátký vodič, ve stejné svorce |
-| Kondenzátor **+** (delší nožička) | L298N `+12V` | nožička přímo do svorky |
-| Kondenzátor **−** (strana s pruhem) | L298N `GND` | nožička přímo do svorky |
-| Step‑down USB | ESP32‑C3 micro‑USB | USB kabel |
-| ESP32‑C3 `GND` | L298N `GND` | dupont, jeden konec ustřižený a odizolovaný |
-| ESP32‑C3 `5V` | L298N `+5V` | dupont, jeden konec ustřižený a odizolovaný |
+| Supply **+** | L298N terminal `+12V` | supply cable, the wire marked as plus |
+| Supply **−** | L298N terminal `GND` | supply cable |
+| L298N `+12V` | Step‑down `IN+` | short wire, in the same terminal as the supply wire |
+| L298N `GND` | Step‑down `IN−` | short wire, in the same terminal |
+| Capacitor **+** (longer leg) | L298N `+12V` | leg straight into the terminal |
+| Capacitor **−** (striped side) | L298N `GND` | leg straight into the terminal |
+| Step‑down USB | ESP32‑C3 micro‑USB | USB cable |
+| ESP32‑C3 `GND` | L298N `GND` | dupont, one end cut off and stripped |
+| ESP32‑C3 `5V` | L298N `+5V` | dupont, one end cut off and stripped |
 | ESP32‑C3 `GPIO4` | L298N `IN1` | dupont F‑F |
 | ESP32‑C3 `GPIO5` | L298N `IN2` | dupont F‑F |
-| L298N `OUT1` | Řetěz drát 1 | kabel řetězu |
-| L298N `OUT2` | Řetěz drát 2 | kabel řetězu |
+| L298N `OUT1` | String wire 1 | string cable |
+| L298N `OUT2` | String wire 2 | string cable |
 
-Na modulu L298N je potřeba **sundat jumper „5V‑EN“** a **nechat jumper ENA**.
+On the L298N module you must **remove the “5V‑EN” jumper** and **keep the ENA jumper**.
 
-## Postup krok za krokem
+## Step by step
 
 > [!WARNING]
-> Všechno zapojuj a přepojuj jen se zdrojem vytaženým ze zásuvky. Zdroj ani původní adaptér nikdy neotvírej, uvnitř je 230 V. Pracuješ jen s nízkým stejnosměrným napětím na výstupu zdroje. Přestřižením kabelu přijdeš o záruku na řetěz. Všechno děláš na vlastní odpovědnost.
+> Connect and reconnect everything only with the supply unplugged from the wall socket. Never open the supply or the original adapter, there is mains voltage inside. You only work with the low DC voltage at the supply output. Cutting the cable voids the warranty on the string. You do everything at your own risk.
 
-### 1. Vyzkoušej sadu s původním adaptérem
+### 1. Try the set with the original adapter
 
-Než cokoli odstřihneš, nech řetěz aspoň pár hodin, ideálně den, svítit tak, jak přišel. Pokud je kus vadný, reklamuješ ho ještě se zárukou.
+Before you cut anything, let the string run for at least a few hours, ideally a day, the way it came. If the unit is faulty, you can still return it under warranty.
 
-Původní adaptér s ovladačem se dál nepoužívá. Schovej ho jako zálohu.
+The original adapter with the controller is not used any more. Keep it as a spare.
 
-### 2. Ověř nový zdroj
+### 2. Check the new supply
 
-Zatím nic nestříhej, měří se přímo v konektoru na konci kabelu zdroje.
+Do not cut anything yet; you measure directly in the connector at the end of the supply cable.
 
-- Na štítku zdroje najdi řádek OUTPUT. Má tam být stejné napětí jako na původním adaptéru (u ověřené sestavy 30 nebo 31 V) a značka stejnosměrného proudu (⎓). Pokud je tam něco jiného, nepokračuj.
-- Multimetr: černý hrot do COM, červený do zdířky pro napětí, volič na **V⎓, rozsah 200**.
-- Zapoj zdroj do zásuvky a hroty přilož na oba kontakty konektoru. Hroty se nesmí dotknout navzájem.
-- Zapiš si hodnotu. Naprázdno bývá o něco vyšší než na štítku. **Do 35 V je to v pořádku.** Pokud je víc, nepokračuj.
-- Vytáhni zdroj, počkej 10 sekund a zapoj ho znovu. Napětí musí naběhnout samo, bez mačkání tlačítka. Pokud má zdroj časovač, nech ho vypnutý, jinak by po několika hodinách vypnul i ESP.
+- Find the OUTPUT line on the supply label. It must show the same voltage as the original adapter (30 or 31 V in the tested setup) and the DC symbol (⎓). If it says anything else, stop.
+- Multimeter: black probe into COM, red probe into the voltage socket, dial on **V⎓, range 200**.
+- Plug the supply into the wall socket and put the probes on the two contacts of the connector. The probes must not touch each other.
+- Write the value down. With no load it tends to be a little higher than on the label. **Up to 35 V is fine.** If it is more, stop.
+- Unplug the supply, wait 10 seconds and plug it in again. The voltage must come up by itself, without pressing a button. If the supply has a timer, leave it off, otherwise it would switch off the ESP as well after a few hours.
 
-### 3. Přestřihni kabely a označ plus
+### 3. Cut the cables and mark plus
 
-- Zdroj vytáhni ze zásuvky.
-- **Kabel řetězu** přestřihni mezi konektorem k adaptéru a první LED. Na straně řetězu nech aspoň 20 cm. Půlku s konektorem nech u původního adaptéru.
-- **Kabel zdroje** přestřihni asi 10 cm před konektorem.
-- Konce od zdroje i od řetězu odizoluj asi 7 mm a zkruť lanka.
-- Roztáhni vodiče zdroje od sebe, zapoj zdroj a změř napětí znovu (V⎓, rozsah 200). Pokud multimetr ukazuje **kladné** číslo, je vodič pod červeným hrotem **plus**. Při čísle s minusem je plus pod černým hrotem. Plus si označ uzlíkem nebo kouskem pásky.
-- Zdroj zase vytáhni ze zásuvky.
+- Unplug the supply from the wall socket.
+- Cut the **string cable** between the connector to the adapter and the first LED. Leave at least 20 cm on the string side. Keep the half with the connector together with the original adapter.
+- Cut the **supply cable** about 10 cm before the connector.
+- Strip about 7 mm from the ends of both the supply and the string wires and twist the strands.
+- Spread the supply wires apart, plug the supply in and measure the voltage again (V⎓, range 200). If the multimeter shows a **positive** number, the wire under the red probe is **plus**. If the number has a minus sign, plus is under the black probe. Mark plus with a knot or a piece of tape.
+- Unplug the supply again.
 
-### 4. Ověř antiparalelní zapojení řetězu
+### 4. Check that the string is anti-parallel
 
-- Přidrž (nezakrucuj natrvalo) **plus zdroje na drát 1** a **minus na drát 2** a zapoj zdroj. Měla by se rozsvítit **přibližně polovina** LED.
-- Zdroj vytáhni, prohoď polaritu a zapoj znovu. Měla by se rozsvítit **druhá polovina**.
+- Hold (do not twist permanently) the **supply plus on wire 1** and the **minus on wire 2** and plug the supply in. **About half** of the LEDs should light up.
+- Unplug the supply, swap the polarity and plug it in again. The **other half** should light up.
 
 > [!IMPORTANT]
-> Pokud se rozsvítí všechno při jedné polaritě a při druhé nic, nejde o antiparalelní zapojení a tento návod pro tvůj řetěz neplatí. Takový řetěz se řídí jedním MOSFETem.
+> If everything lights up with one polarity and nothing with the other, the string is not anti‑parallel and this guide does not apply to it. Such a string is driven with a single MOSFET.
 
-### 5. Připrav modul L298N
+### 5. Prepare the L298N module
 
-- **Sundej jumper „5V‑EN“** (u třípólové svorkovnice, často označený „5V_EN“, vedle stabilizátoru 78M05). Bez něj se vnitřní stabilizátor nepřipojí k napájecímu napětí a svorka `+5V` slouží jako vstup.
-- **Jumper ENA nech nasazený**, kanál A tím zůstane trvale povolený.
-- Podívej se na velký kondenzátor na modulu. Pokud je na něm „25V“ a tvůj zdroj má víc, musíš ho vypájet. „35V“ pro 30 V zdroj projde, „50V“ a víc je ideální.
+- **Remove the “5V‑EN” jumper** (next to the three‑way terminal block, often labelled “5V_EN”, beside the 78M05 regulator). Without it the on‑board regulator is not connected to the supply voltage and the `+5V` terminal works as an input.
+- **Keep the ENA jumper in place**; channel A then stays permanently enabled.
+- Look at the large capacitor on the module. If it says “25V” and your supply has more, you have to desolder it. “35V” will do for a 30 V supply, “50V” or more is ideal.
 
-### 6. Nahraj do ESP32‑C3 ESPHome
+### 6. Flash ESPHome to the ESP32‑C3
 
-Firmware nahraješ přes USB z počítače ještě před zapojením. Deska se v tu chvíli napájí jen z USB. Postup je v kapitole [ESPHome](#esphome).
+You flash the firmware over USB from a computer before wiring anything. At that point the board is powered from USB only. The procedure is in the [ESPHome](#esphome) section.
 
-### 7. Zapoj napájecí část (zatím bez ESP)
+### 7. Wire the power section (without the ESP for now)
 
-- Vodič zdroje označený **plus** do svorky L298N `+12V`, druhý vodič do svorky `GND`. Prohození by zničilo L298N i kondenzátor, polaritu si proto předem ověř podle kroku 3.
-- Do stejných svorek přidej krátké vodiče k měniči (`+12V` → `IN+`, `GND` → `IN−`). Konce dvou vodičů pro jednu svorku spolu nejdřív zkruť.
-- Kondenzátor dej nožičkami do stejných svorek: **delší nožička (+) do `+12V`**, **strana s pruhem (−) do `GND`**. Opačně zapojený elektrolyt se nafoukne nebo praskne.
-- Zapoj zdroj do zásuvky a multimetrem (V⎓, rozsah 20) změř výstup měniče. Má být **5,0 až 5,3 V**. Nejsnáz se měří na ESP mezi piny `5V` a `GND` po připojení USB kabelu. Pokud má měnič displej, může ukazovat vstupní napětí, nespoléhej na něj. Pak zdroj zase vytáhni.
+- The supply wire marked **plus** goes into the L298N `+12V` terminal, the other wire into the `GND` terminal. Swapping them would destroy both the L298N and the capacitor, so verify the polarity beforehand as described in step 3.
+- Add short wires to the converter into the same terminals (`+12V` → `IN+`, `GND` → `IN−`). Twist the ends of the two wires for one terminal together first.
+- Put the capacitor legs into the same terminals: **longer leg (+) into `+12V`**, **striped side (−) into `GND`**. An electrolytic capacitor connected the wrong way round bulges or bursts.
+- Plug the supply in and measure the converter output with the multimeter (V⎓, range 20). It should be **5.0 to 5.3 V**. The easiest place to measure is on the ESP between the `5V` and `GND` pins once the USB cable is connected. If the converter has a display, it may show the input voltage, so do not rely on it. Then unplug the supply again.
 
-### 8. Zapoj ESP32‑C3 a výstupy
+### 8. Wire the ESP32‑C3 and the outputs
 
-- `GPIO4` → `IN1` a `GPIO5` → `IN2`, oboje dupont F‑F.
-- `GND` na ESP → svorka `GND` na L298N a `5V` na ESP → svorka `+5V` na L298N. U obou dupontů ustřihni jeden konec a odizoluj ho do svorky.
-- `OUT1` → drát 1 a `OUT2` → drát 2 řetězu. Na pořadí nezáleží.
-- USB kabel z měniče do ESP.
-- Všechno ještě jednou zkontroluj podle [tabulky spojů](#zapojení).
+- `GPIO4` → `IN1` and `GPIO5` → `IN2`, both with dupont F‑F wires.
+- `GND` on the ESP → `GND` terminal on the L298N, and `5V` on the ESP → `+5V` terminal on the L298N. Cut one end off each of these two dupont wires and strip it for the terminal.
+- `OUT1` → wire 1 and `OUT2` → wire 2 of the string. The order does not matter.
+- USB cable from the converter to the ESP.
+- Check everything once more against the [connection table](#wiring).
 
-### 9. První test
+### 9. First test
 
-- Zapoj zdroj. ESP se během několika sekund připojí k Wi‑Fi a v Home Assistantu bude zařízení online.
-- Vyber program **Svítí** a zapni světlo. Musí svítit **obě poloviny**.
-- Projdi ostatní programy a vyzkoušej posuvník jasu a rychlosti.
-- Nech řetěz svítit 15–20 minut na plný jas a sáhni na chladič L298N. Má být nanejvýš teplý. Zkontroluj i teplotu zdroje.
-- Vytáhni zdroj ze zásuvky a zase ho zapoj. Sestava má sama naběhnout a připojit se.
+- Plug the supply in. The ESP connects to Wi‑Fi within a few seconds and the device shows as online in Home Assistant.
+- Select the **Steady** program and turn the light on. **Both halves** must be lit.
+- Go through the other programs and try the brightness and speed sliders.
+- Let the string run for 15–20 minutes at full brightness and touch the L298N heatsink. It should be warm at most. Check the temperature of the supply as well.
+- Unplug the supply and plug it in again. The build should start up and reconnect by itself.
 
-### 10. Zabuduj do krabičky
+### 10. Fit it into the enclosure
 
-- Do **spodní** stěny krabičky vyvrtej dva otvory 12,5 mm a zašroubuj vývodky PG7. Kabely vedené zespodu nepouštějí vodu dovnitř.
-- Kabel od zdroje veď jednou vývodkou a kabel k řetězu druhou. Vývodky dotáhni tak, aby kabelem nešlo pohnout.
-- Desky přilep oboustrannou pěnovou páskou nebo přišroubuj na distanční sloupky. **Nesmí se dotýkat**, spodky desek mají vývody.
-- L298N dej na sloupky a jejich paty přilep ke dnu, do dna nevrtej. ESP polož vývody nahoru, dupont dutinky pak nasadíš shora.
-- Anténu ESP (konec desky s klikatým spojem) otoč ke stěně, ne ke kovu nebo k chladiči L298N.
-- Krabičku dej pod stříšku a kabely k ní veď **odkapovou smyčkou** (kabel nejdřív klesne pod krabičku a pak stoupá do vývodky). Zdroj s krytím IP44 chraň před přímým deštěm.
+- Drill two 12.5 mm holes in the **bottom** wall of the enclosure and screw in the PG7 glands. Cables entering from below do not let water in.
+- Run the supply cable through one gland and the string cable through the other. Tighten the glands so that the cable cannot be moved.
+- Stick the boards down with double‑sided foam tape or screw them onto standoffs. **They must not touch each other**; the undersides of the boards have exposed solder joints.
+- Put the L298N on standoffs and glue their feet to the bottom; do not drill into the bottom. Lay the ESP with its pins facing up, so you can push the dupont sockets on from above.
+- Turn the ESP antenna (the end of the board with the zigzag trace) towards the wall, not towards metal or the L298N heatsink.
+- Mount the enclosure under a roof overhang and lead the cables to it with a **drip loop** (the cable first drops below the enclosure and then rises into the gland). Protect the IP44 supply from direct rain.
 
 ## ESPHome
 
-Konfigurace je v souboru [`rampouchy.yaml`](rampouchy.yaml).
+The configuration is in [`led-string.yaml`](led-string.yaml).
 
-1. V Home Assistantu otevři **ESPHome Device Builder** → **New device** → název `rampouchy` → typ **ESP32‑C3**.
-2. Průvodce vygeneruje YAML s klíči `api: encryption: key` a `ota: password`. Oba si zkopíruj do `secrets.yaml` v ESPHome Builderu pod jmény `api_key` a `ota_password`. Vzor je v [`secrets.yaml.example`](secrets.yaml.example).
-3. Celý vygenerovaný YAML nahraď obsahem souboru `rampouchy.yaml`.
-4. Klikni na **Install → Plug into this computer** a desku připoj micro‑USB kabelem k počítači. Funguje to v Chrome nebo Edge a jen přes HTTPS. Jinak zvol **Manual download** a soubor nahraj přes [web.esphome.io](https://web.esphome.io).
-5. Po nahrání se v Home Assistantu objeví nové zařízení. Přidej ho.
+1. In Home Assistant open **ESPHome Device Builder** → **New device** → name `led-string` → type **ESP32‑C3**.
+2. The wizard generates YAML with the keys `api: encryption: key` and `ota: password`. Copy both into `secrets.yaml` in the ESPHome Device Builder under the names `api_key` and `ota_password`. A template is in [`secrets.yaml.example`](secrets.yaml.example).
+3. Replace the whole generated YAML with the contents of `led-string.yaml`.
+4. Click **Install → Plug into this computer** and connect the board to the computer with a micro‑USB cable. This works in Chrome or Edge and only over HTTPS. Otherwise choose **Manual download** and flash the file through [web.esphome.io](https://web.esphome.io).
+5. After flashing, a new device appears in Home Assistant. Add it.
 
-Co lze v konfiguraci upravit:
+What you can change in the configuration:
 
-| Nastavení | Kde | Poznámka |
+| Setting | Where | Note |
 |---|---|---|
-| Piny | `output:` → `pin` | Výchozí GPIO4 a GPIO5. |
-| Frekvence PWM | `frequency` u obou výstupů | Pokud LED na kameře telefonu blikají, zkus `2000Hz`. |
-| Nejvyšší výkon | `max_power` u obou výstupů | Nejvýš 0,48, aby se pulzy nepřekryly. Nižší hodnota sníží jas i zahřívání. |
-| Framework | `esp32:` → `framework` | Musí být `esp-idf`, s Arduinem `phase_angle` nefunguje. |
+| Pins | `output:` → `pin` | GPIO4 and GPIO5 by default. |
+| PWM frequency | `frequency` on both outputs | If the LEDs flicker on a phone camera, try `2000Hz`. |
+| Maximum power | `max_power` on both outputs | 0.48 at most, so that the pulses do not overlap. A lower value reduces both brightness and heat. |
+| Framework | `esp32:` → `framework` | Must be `esp-idf`; `phase_angle` does not work with Arduino. |
+| Names | `esphome:` → `name`, `friendly_name`, the `select` options and the `number` name | Rename them freely, for example into your own language. Keep the order of the programs, the code selects them by position. |
 
-V Home Assistantu vzniknou tři entity: světlo `light.rampouchy`, výběr `select.rampouchy_program` a číslo `number.rampouchy_rychlost`. Skutečné názvy si ověř v nastavení zařízení.
+Three entities appear in Home Assistant: the light `light.led_string`, the select `select.led_string_program` and the number `number.led_string_speed`. Check the real names in the device settings.
 
 ## Home Assistant
 
-Příklad automatizace je v souboru [`home-assistant/automations.yaml`](home-assistant/automations.yaml): čtvrt hodiny před západem slunce zapne řetěz s programem Vlny na 80 % a ve 23:00 ho plynule zhasne.
+An example automation is in [`home-assistant/automations.yaml`](home-assistant/automations.yaml): a quarter of an hour before sunset it turns the string on with the Waves program at 80 %, and at 23:00 it fades it out.
 
-## Když něco nefunguje
+## Troubleshooting
 
-| Příznak | Pravděpodobná příčina | Co udělat |
+| Symptom | Likely cause | What to do |
 |---|---|---|
-| Nesvítí nic, ESP je online | L298N nemá napájenou logiku | Zkontroluj vodič ESP `5V` → L298N `+5V` a nasazený jumper ENA. |
-| Svítí jen jedna polovina | Chybí jeden signál | Zkontroluj `GPIO5` → `IN2` (nebo `GPIO4` → `IN1`) a v logu ESPHome hledej chybu u `ledc`. |
-| Svítí, ale v programech nic nebliká | Program je „Svítí“, nebo je rychlost na minimu | Přepni program a posuň rychlost na 1. |
-| Kompilace hlásí chybu u `phase_angle` | Framework Arduino | V `esp32:` musí být `framework: type: esp-idf`. |
-| ESP se restartuje | Slabé napájení nebo vadný USB kabel | Vyměň USB kabel a změř, jestli měnič dává 5 V. |
-| Na kameře telefonu LED blikají nebo mají pruhy | Nízká frekvence PWM | U obou výstupů nastav `frequency: 2000Hz`. |
-| Světla po několika hodinách zhasnou a ESP je nedostupné | Na zdroji je zapnutý časovač | Vypni časovač na zdroji. Zapínání a vypínání má řídit Home Assistant. |
-| Řetěz se na novém zdroji vůbec nerozsvítí | Zdroj má nižší napětí než původní adaptér | LED jsou v sérii a potřebují plné napětí. Použij zdroj se stejným napětím. |
-| O něco tmavší než s původním adaptérem | L298N ztratí asi 2 V | To je normální. Menší ztrátu má například modul DRV8871. |
-| L298N je horký | Zkrat nebo velký proud | Hned odpoj a zkontroluj, jestli se nedotýkají vodiče OUT1 a OUT2. |
-| Zdroj je horký nebo vypíná | Zdroj je přetížený | Porovnej výkon zdroje s příkonem řetězu. Sniž `max_power`, nebo použij silnější zdroj. |
+| Nothing lights up, the ESP is online | The L298N logic has no power | Check the wire ESP `5V` → L298N `+5V` and that the ENA jumper is in place. |
+| Only one half lights up | One signal is missing | Check `GPIO5` → `IN2` (or `GPIO4` → `IN1`) and look for an `ledc` error in the ESPHome log. |
+| It lights up, but nothing blinks in the programs | The program is “Steady”, or the speed is at its minimum | Switch the program and set the speed to 1. |
+| The build fails with an error at `phase_angle` | Arduino framework | `esp32:` must contain `framework: type: esp-idf`. |
+| The ESP keeps restarting | Weak power or a faulty USB cable | Replace the USB cable and measure whether the converter gives 5 V. |
+| The LEDs flicker or show stripes on a phone camera | Low PWM frequency | Set `frequency: 2000Hz` on both outputs. |
+| The lights go out after a few hours and the ESP is unreachable | The timer on the supply is on | Turn the timer on the supply off. Switching on and off is Home Assistant's job. |
+| The string does not light up at all on the new supply | The supply has a lower voltage than the original adapter | The LEDs are in series and need the full voltage. Use a supply with the same voltage. |
+| Slightly dimmer than with the original adapter | The L298N drops about 2 V | That is normal. A DRV8871 module, for example, has a smaller drop. |
+| The L298N is hot | A short circuit or a high current | Disconnect at once and check that the OUT1 and OUT2 wires are not touching. |
+| The supply is hot or cuts out | The supply is overloaded | Compare the power of the supply with the consumption of the string. Lower `max_power`, or use a stronger supply. |
 
-## Více řetězů
+## More than one string
 
-Tato část není vyzkoušená, jde o návrh.
+This section has not been tested; it is a proposal.
 
-- **Druhý řetěz stejného typu na volný kanál L298N.** Výstupy `OUT3` a `OUT4`, vstupy `IN3` a `IN4` na další dva piny ESP, jumper ENB nasazený. V YAML přibude druhá dvojice výstupů `ledc` a druhé světlo. Oba kanály sdílí jeden napájecí vstup, takže zdroj musí utáhnout součet příkonů obou řetězů.
-- **Druhý řetěz s vlastním zdrojem.** Potřebuje druhý modul L298N. Stejné ESP, další dva piny. Mínusy obou zdrojů se spojí, plusy nikdy.
-- **Řetězy se nepočítají podle počtu LED, ale podle wattů.** Zdroj 12 W s řetězem 11 W už další řetěz neutáhne.
+- **A second string of the same type on the free L298N channel.** Outputs `OUT3` and `OUT4`, inputs `IN3` and `IN4` on two more ESP pins, the ENB jumper in place. In the YAML you add a second pair of `ledc` outputs and a second light. Both channels share one power input, so the supply has to handle the combined consumption of both strings.
+- **A second string with its own supply.** It needs a second L298N module. The same ESP, two more pins. The minus wires of both supplies are joined, the plus wires never.
+- **Count strings in watts, not in LEDs.** A 12 W supply with an 11 W string cannot take another string.
 
-## Soubory v repozitáři
+## Files in this repository
 
-| Soubor | Obsah |
+| File | Contents |
 |---|---|
-| [`rampouchy.yaml`](rampouchy.yaml) | Konfigurace ESPHome. |
-| [`secrets.yaml.example`](secrets.yaml.example) | Vzor pro `secrets.yaml`. |
-| [`home-assistant/automations.yaml`](home-assistant/automations.yaml) | Příklad automatizace. |
-| [`docs/schema.svg`](docs/schema.svg) | Schéma zapojení. |
-| [`docs/index.html`](docs/index.html) | Návod jako samostatná stránka s interaktivním 3D modelem sestavy a odškrtáváním kroků. Knihovnu Three.js načítá z CDN. |
+| [`led-string.yaml`](led-string.yaml) | ESPHome configuration. |
+| [`secrets.yaml.example`](secrets.yaml.example) | Template for `secrets.yaml`. |
+| [`home-assistant/automations.yaml`](home-assistant/automations.yaml) | Example automation. |
+| [`docs/schema.svg`](docs/schema.svg) | Wiring diagram. |
+| [`docs/index.html`](docs/index.html) | The guide as a standalone page with an interactive 3D model of the build and step checkboxes. It loads the Three.js library from a CDN. |
 
-## Licence
+## License
 
-[MIT](LICENSE). Návod používáš na vlastní odpovědnost.
+[MIT](LICENSE). You use this guide at your own risk.

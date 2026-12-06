@@ -1,14 +1,14 @@
-# Dvouvodičový LED řetěz s antiparalelními LED přes ESP32-C3 a L298N
-# Návod a zapojení: README.md
+# Two-wire LED string with anti-parallel LEDs driven by an ESP32-C3 and an L298N
+# Guide and wiring: README.md
 
 esphome:
-  name: rampouchy
-  friendly_name: Rampouchy
+  name: led-string
+  friendly_name: LED String
 
 esp32:
   board: esp32-c3-devkitm-1
   framework:
-    type: esp-idf            # phase_angle funguje jen s esp-idf
+    type: esp-idf            # phase_angle only works with esp-idf
 
 logger:
 api:
@@ -28,20 +28,20 @@ globals:
     initial_value: '0'
 
 output:
-  - platform: ledc           # polarita A → L298N IN1
+  - platform: ledc           # polarity A → L298N IN1
     id: out_a
     pin: GPIO4
-    channel: 0               # kanály 0 a 1 sdílí časovač
+    channel: 0               # channels 0 and 1 share a timer
     frequency: 1000Hz
     max_power: 0.48
-  - platform: ledc           # polarita B → L298N IN2, posun o půl periody
+  - platform: ledc           # polarity B → L298N IN2, shifted by half a period
     id: out_b
     pin: GPIO5
     channel: 1
     frequency: 1000Hz
     phase_angle: 180
     max_power: 0.48
-  - platform: template       # hlavní jas ze světla v HA
+  - platform: template       # master brightness from the HA light
     id: master_out
     type: float
     write_action:
@@ -49,7 +49,7 @@ output:
 
 light:
   - platform: monochromatic
-    name: None               # entita = light.rampouchy
+    name: None               # entity = light.led_string
     output: master_out
     restore_mode: RESTORE_DEFAULT_OFF
     default_transition_length: 1s
@@ -60,21 +60,21 @@ select:
     name: "Program"
     optimistic: true
     restore_value: true
-    initial_option: "Svítí"
+    initial_option: "Steady"
     options:
-      - "Svítí"
-      - "Vlny"
-      - "Pomalé střídání"
-      - "Blikání"
-      - "Dýchání"
-      - "Třpyt"
-      - "Rychlé střídání"
-      - "Záblesky"
+      - "Steady"
+      - "Waves"
+      - "Slow alternate"
+      - "Blink"
+      - "Breathe"
+      - "Twinkle"
+      - "Fast alternate"
+      - "Flash"
 
 number:
   - platform: template
     id: speed
-    name: "Rychlost"
+    name: "Speed"
     optimistic: true
     restore_value: true
     min_value: 0.2
@@ -92,7 +92,7 @@ interval:
           const float spd = id(speed).state;
           t += (now - prev) / 1000.0f * spd;
           prev = now;
-          if (t > 628.3185f) t -= 628.3185f;   // 200π, ať float neztrácí přesnost
+          if (t > 628.3185f) t -= 628.3185f;   // 200π, so the float keeps its precision
 
           const float m = id(master);
           if (m <= 0.001f) { id(out_a).set_level(0); id(out_b).set_level(0); return; }
@@ -112,7 +112,7 @@ interval:
               a = ta; b = tb; break;
             case 6:  a = fmodf(t * 4, 1.0f) < 0.5f ? 1 : 0; b = 1 - a; break;
             case 7:  a = b = fmodf(t, 1.0f) < 0.06f ? 1 : 0.15f; break;
-            default: break;   // Svítí
+            default: break;   // Steady
           }
           id(out_a).set_level(a * m);
           id(out_b).set_level(b * m);

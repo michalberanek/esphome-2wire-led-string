@@ -1,24 +1,24 @@
-# Příklad: čtvrt hodiny před západem slunce zapnout s programem Vlny,
-# ve 23:00 plynule zhasnout. Názvy entit si ověř v nastavení zařízení.
+# Example: a quarter of an hour before sunset turn the string on with the Waves
+# program, at 23:00 fade it out. Check the real entity names in the device settings.
 
-- alias: Rampouchy – soumrak
+- alias: LED string – dusk
   triggers:
     - trigger: sun
       event: sunset
       offset: "-00:15:00"
   actions:
     - action: select.select_option
-      target: { entity_id: select.rampouchy_program }
-      data: { option: "Vlny" }
+      target: { entity_id: select.led_string_program }
+      data: { option: "Waves" }
     - action: light.turn_on
-      target: { entity_id: light.rampouchy }
+      target: { entity_id: light.led_string }
       data: { brightness_pct: 80, transition: 5 }
 
-- alias: Rampouchy – večer vypnout
+- alias: LED string – off for the night
   triggers:
     - trigger: time
       at: "23:00:00"
   actions:
     - action: light.turn_off
-      target: { entity_id: light.rampouchy }
+      target: { entity_id: light.led_string }
       data: { transition: 10 }
