@@ -1,0 +1,186 @@
+# Two two-wire LED strings with anti-parallel LEDs on one L298N module,
+# each with its own light, program and speed. Driven by an ESP32-C3.
+# Guide and wiring: README.md, section "More than one string"
+
+esphome:
+  name: led-string
+  friendly_name: LED String
+
+esp32:
+  board: esp32-c3-devkitm-1
+  framework:
+    type: esp-idf            # phase_angle only works with esp-idf
+
+logger:
+api:
+  encryption:
+    key: !secret api_key
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+globals:
+  - id: master               # brightness of string 1
+    type: float
+    initial_value: '0'
+  - id: master2              # brightness of string 2
+    type: float
+    initial_value: '0'
+
+output:
+  # ---- string 1: L298N channel A (OUT1/OUT2) ----
+  - platform: ledc           # polarity A → L298N IN1
+    id: out_a
+    pin: GPIO4
+    channel: 0               # channels 0 and 1 share a timer
+    frequency: 1000Hz
+    max_power: 0.48
+  - platform: ledc           # polarity B → L298N IN2, shifted by half a period
+    id: out_b
+    pin: GPIO5
+    channel: 1
+    frequency: 1000Hz
+    phase_angle: 180
+    max_power: 0.48
+  # ---- string 2: L298N channel B (OUT3/OUT4) ----
+  - platform: ledc           # polarity A → L298N IN3
+    id: out2_a
+    pin: GPIO6
+    channel: 2               # channels 2 and 3 share a timer
+    frequency: 1000Hz
+    max_power: 0.48
+  - platform: ledc           # polarity B → L298N IN4, shifted by half a period
+    id: out2_b
+    pin: GPIO7
+    channel: 3
+    frequency: 1000Hz
+    phase_angle: 180
+    max_power: 0.48
+  # ---- master brightness from the HA lights ----
+  - platform: template
+    id: master_out
+    type: float
+    write_action:
+      - lambda: 'id(master) = state;'
+  - platform: template
+    id: master2_out
+    type: float
+    write_action:
+      - lambda: 'id(master2) = state;'
+
+light:
+  - platform: monochromatic
+    name: None               # entity = light.led_string
+    output: master_out
+    restore_mode: RESTORE_DEFAULT_OFF
+    default_transition_length: 1s
+  - platform: monochromatic
+    name: "String 2"         # entity = light.led_string_string_2
+    output: master2_out
+    restore_mode: RESTORE_DEFAULT_OFF
+    default_transition_length: 1s
+
+select:
+  - platform: template
+    id: program
+    name: "Program"
+    optimistic: true
+    restore_value: true
+    initial_option: "Steady"
+    options: &programs
+      - "Steady"
+      - "Waves"
+      - "Slow alternate"
+      - "Blink"
+      - "Breathe"
+      - "Twinkle"
+      - "Fast alternate"
+      - "Flash"
+  - platform: template
+    id: program2
+    name: "Program 2"
+    optimistic: true
+    restore_value: true
+    initial_option: "Steady"
+    options: *programs
+
+number:
+  - platform: template
+    id: speed
+    name: "Speed"
+    optimistic: true
+    restore_value: true
+    min_value: 0.2
+    max_value: 3
+    step: 0.1
+    initial_value: 1
+  - platform: template
+    id: speed2
+    name: "Speed 2"
+    optimistic: true
+    restore_value: true
+    min_value: 0.2
+    max_value: 3
+    step: 0.1
+    initial_value: 1
+
+interval:
+  - interval: 20ms
+    then:
+      - lambda: |-
+          // effect state kept separately for each string (index 0 and 1)
+          static float t[2] = {0, 0}, ta[2] = {1, 1}, tb[2] = {1, 1};
+          static uint32_t prev = millis(), last_tw[2] = {0, 0};
+          const uint32_t now = millis();
+          const float dt = (now - prev) / 1000.0f;
+          prev = now;
+
+          // computes the level of both polarities (a, b) for string s
+          auto calc = [&](int s, int prog, float spd, float &a, float &b) {
+            t[s] += dt * spd;
+            if (t[s] > 628.3185f) t[s] -= 628.3185f;   // 200π, so the float keeps its precision
+            const float x = t[s];
+            a = 1; b = 1;
+            switch (prog) {
+              case 1:  a = 0.5f + 0.5f * sinf(x * 3);  b = 0.5f + 0.5f * sinf(x * 3 + M_PI / 2); break;
+              case 2:  a = 0.5f + 0.5f * sinf(x * 1.5f); b = 1 - a; break;
+              case 3:  a = fmodf(x, 1.0f) < 0.5f ? 1 : 0; b = 1 - a; break;
+              case 4:  a = b = 0.5f - 0.5f * cosf(x * 2); break;
+              case 5:
+                if (now - last_tw[s] > 120 / spd) {
+                  last_tw[s] = now;
+                  ta[s] = 0.3f + 0.7f * random_float();
+                  tb[s] = 0.3f + 0.7f * random_float();
+                }
+                a = ta[s]; b = tb[s]; break;
+              case 6:  a = fmodf(x * 4, 1.0f) < 0.5f ? 1 : 0; b = 1 - a; break;
+              case 7:  a = b = fmodf(x, 1.0f) < 0.06f ? 1 : 0.15f; break;
+              default: break;   // Steady
+            }
+          };
+
+          float a, b;
+
+          // string 1
+          const float m1 = id(master);
+          if (m1 <= 0.001f) {
+            id(out_a).set_level(0); id(out_b).set_level(0);
+          } else {
+            calc(0, id(program).active_index().value_or(0), id(speed).state, a, b);
+            id(out_a).set_level(a * m1);
+            id(out_b).set_level(b * m1);
+          }
+
+          // string 2
+          const float m2 = id(master2);
+          if (m2 <= 0.001f) {
+            id(out2_a).set_level(0); id(out2_b).set_level(0);
+          } else {
+            calc(1, id(program2).active_index().value_or(0), id(speed2).state, a, b);
+            id(out2_a).set_level(a * m2);
+            id(out2_b).set_level(b * m2);
+          }

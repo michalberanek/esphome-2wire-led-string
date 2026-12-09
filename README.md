@@ -23,6 +23,7 @@ A guide to turning an ordinary two‑wire LED string with a built‑in effect co
 - **A light in Home Assistant** with dimming and smooth transitions.
 - **8 programs:** Steady, Waves, Slow alternate, Blink, Breathe, Twinkle, Fast alternate, Flash.
 - **Effect speed** on a slider from 0.2× to 3×.
+- **Two strings on one module**, each with its own light, program and speed. See [More than one string](#more-than-one-string).
 - **Remembers its state.** After a power cut it returns to the last program and speed, and the light is restored to its last state.
 - **No cloud.** ESPHome talks to Home Assistant directly on the local network.
 
@@ -83,7 +84,7 @@ Typically these are strings, curtains, nets and icicle lights with a plug‑in a
 |---|---|
 | Power supply with a DC output | Same voltage as the original adapter, power with some headroom above the string's consumption. In the tested setup an EMOS 30 V DC, 12 W. |
 | ESP32‑C3‑DevKitM‑1 | Another ESP32 board will do too, just change `board` and the pin numbers. |
-| L298N module | Only channel A is used. |
+| L298N module | Channel A drives the string. Channel B can drive a [second string](#more-than-one-string). |
 | Step‑down converter 9–40 V → USB 5 V | With a fixed output, there is nothing to adjust on it. |
 | Electrolytic capacitor 100–220 µF, at least 50 V | Goes into the L298N power terminals. |
 | IP65 enclosure | 120 × 120 × 60 mm in the tested setup, which leaves plenty of room. |
@@ -241,20 +242,64 @@ An example automation is in [`home-assistant/automations.yaml`](home-assistant/a
 
 ## More than one string
 
-This section has not been tested; it is a proposal.
+### Two strings on one L298N, controlled independently
 
-- **A second string of the same type on the free L298N channel.** Outputs `OUT3` and `OUT4`, inputs `IN3` and `IN4` on two more ESP pins, the ENB jumper in place. In the YAML you add a second pair of `ledc` outputs and a second light. Both channels share one power input, so the supply has to handle the combined consumption of both strings.
-- **A second string with its own supply.** It needs a second L298N module. The same ESP, two more pins. The minus wires of both supplies are joined, the plus wires never.
-- **Count strings in watts, not in LEDs.** A 12 W supply with an 11 W string cannot take another string.
+The L298N has two channels and the basic build uses only channel A. A second string of the same type goes on channel B. In Home Assistant it shows up as a second light with its own program and speed.
+
+This runs in the tested setup: two strings on the one 30 V DC, 12 W supply, with the whole build drawing about 9 W.
+
+**Extra parts:** one more PG7 cable gland and two dupont F‑F wires. No second ESP, converter or capacitor.
+
+**Extra wiring:**
+
+| From | To | Wire |
+|---|---|---|
+| ESP32‑C3 `GPIO6` | L298N `IN3` | dupont F‑F |
+| ESP32‑C3 `GPIO7` | L298N `IN4` | dupont F‑F |
+| L298N `OUT3` | Second string, wire 1 | string cable |
+| L298N `OUT4` | Second string, wire 2 | string cable |
+
+The **ENB jumper stays in place**, the same as ENA. It sits at the other end of the pin row `ENA – IN1 – IN2 – IN3 – IN4 – ENB` and usually comes fitted.
+
+**Configuration:** use [`led-string-dual.yaml`](led-string-dual.yaml) instead of `led-string.yaml`. It adds a second pair of `ledc` outputs on LEDC channels 2 and 3, and each string keeps its own effect timing.
+
+| Entity | What it does |
+|---|---|
+| `light.led_string` | String 1: on, off, brightness. Unchanged, so existing automations keep working. |
+| `select.led_string_program`, `number.led_string_speed` | Program and speed of string 1. |
+| `light.led_string_string_2` | String 2: on, off, brightness. |
+| `select.led_string_program_2`, `number.led_string_speed_2` | Program and speed of string 2. |
+
+**Things to check:**
+
+- **Same voltage.** Both channels share one power input, so both strings must run on the same supply voltage.
+- **Supply power.** The supply has to cover both strings. Measure the consumption with both strings at 100 % brightness on the “Steady” program; the effects draw less. If the first string dims when you switch on the second, the supply is at its limit.
+- **Heat.** The L298N dissipates about twice as much. After an hour at full brightness the heatsink may be warm, but you should be able to keep a finger on it.
+- **String type.** Check the second string the same way as the first before cutting it ([step 4](#4-check-that-the-string-is-anti-parallel)).
+
+If you want both strings to always do the same thing, you do not need any of this: connect the second string in parallel to `OUT1` and `OUT2` and keep `led-string.yaml`. If the two strings alternate against each other in the effects, swap the wires of one of them. This variant has not been tested.
+
+### A second string with its own supply
+
+This has not been tested; it is a proposal.
+
+- It needs a second L298N module with its own capacitor. The same ESP drives it from two more pins.
+- The minus wires of both supplies are joined, the plus wires never.
+- The ESP `5V` pin also feeds the `+5V` terminal of the second module, and its “5V‑EN” jumper is removed as well.
+
+### Count strings in watts, not in LEDs
+
+What matters is the measured consumption against the power of the supply, not the number of LEDs or the figure on the adapter label.
 
 ## Files in this repository
 
 | File | Contents |
 |---|---|
-| [`led-string.yaml`](led-string.yaml) | ESPHome configuration. |
+| [`led-string.yaml`](led-string.yaml) | ESPHome configuration for one string. |
+| [`led-string-dual.yaml`](led-string-dual.yaml) | ESPHome configuration for two independently controlled strings on one L298N. |
 | [`secrets.yaml.example`](secrets.yaml.example) | Template for `secrets.yaml`. |
 | [`home-assistant/automations.yaml`](home-assistant/automations.yaml) | Example automation. |
-| [`docs/schema.svg`](docs/schema.svg) | Wiring diagram. |
+| [`docs/schema.svg`](docs/schema.svg) | Wiring diagram of the single‑string build. |
 | [`docs/index.html`](docs/index.html) | The guide as a standalone page with an interactive 3D model of the build and step checkboxes. It loads the Three.js library from a CDN. |
 
 ## License
